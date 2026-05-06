@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block app_subtitle %}accedi e inizia a muoverti meglio{% endblock %}
+{% block content %}
+<div class="screen public-auth-screen">
+  <section class="wire-hero hero-surface auth-welcome-card">
+    <div class="wire-hero-badge">BENESSERE SU SMARTPHONE</div>
+    <h1 class="wire-hero-title">{% if auth_mode == 'register' %}Crea il tuo spazio Movitae{% else %}Bentornato su Movitae{% endif %}</h1>
+    <p class="wire-copy">Attività vicine, prenotazioni rapide e consigli personalizzati in un’app chiara, leggibile e pronta per l’uso quotidiano su smartphone.</p>
+    <div class="auth-benefit-list">
+      <div class="auth-benefit-item"><strong>Prenotazione semplice</strong><span>Trova e blocca la lezione giusta in pochi tocchi.</span></div>
+      <div class="auth-benefit-item"><strong>Esperienza accessibile</strong><span>Testi più chiari, contrasto alto e pulsanti grandi per una lettura migliore.</span></div>
+      <div class="auth-benefit-item"><strong>Coach personale</strong><span>Ricevi consigli adatti al tuo tempo, alla tua energia e ai tuoi obiettivi.</span></div>
+    </div>
+  </section>
+
+  <section class="stack-card auth-card">
+    <div class="segment-tabs">
+      <a class="segment-tab {% if auth_mode != 'register' %}active{% endif %}" href="{{ url_for('auth_user_page', user_id=active_user_id, mode='login') }}">Accedi</a>
+      <a class="segment-tab {% if auth_mode == 'register' %}active{% endif %}" href="{{ url_for('auth_user_page', user_id=active_user_id, mode='register') }}">Crea account</a>
+    </div>
+
+    {% if auth_error %}<div class="banner error">{{ auth_error }}</div>{% endif %}
+
+    <div class="section-heading auth-heading">
+      <div>
+        <div class="eyebrow">AREA UTENTE</div>
+        <h2>{% if auth_mode == 'register' %}Inizia il tuo percorso{% else %}Accedi al tuo profilo{% endif %}</h2>
+      </div>
+      {% if auth_mode != 'register' %}<span class="status-chip status-chip-green">Accesso rapido</span>{% endif %}
+    </div>
+
+    <form method="post" class="checkout-form auth-form" id="user-auth-form" novalidate>
+      <input type="hidden" name="mode" value="{{ auth_mode }}">
+      {% if auth_mode == 'register' %}
+      <label class="field-label">Nome e cognome<input class="text-input" type="text" name="name" autocomplete="name" required></label>
+      {% endif %}
+      <label class="field-label">{% if auth_mode == 'register' %}Email{% else %}Email o username{% endif %}
+        <input class="text-input" type="{% if auth_mode == 'register' %}email{% else %}text{% endif %}" name="email" autocomplete="username" placeholder="{% if auth_mode == 'register' %}nome@email.it{% else %}Inserisci email oppure LIN{% endif %}" required>
+      </label>
+      <label class="field-label">Password<input class="text-input" type="password" name="password" autocomplete="current-password" placeholder="Inserisci la password" required></label>
+      {% if auth_mode == 'register' %}
+      <div class="inline-fields">
+        <label class="field-label">Obiettivo<select class="text-input" name="goal"><option value="movement">Movimento</option><option value="fitness">Fitness</option><option value="relax">Relax</option><option value="recovery">Recupero</option></select></label>
+        <label class="field-label">Tempo disponibile<input class="text-input" type="number" name="available_time" value="30" min="5" max="180"></label>
+      </div>
+      {% endif %}
+      <button class="primary-btn" type="submit">{% if auth_mode == 'register' %}Crea il mio account{% else %}Entra in Movitae{% endif %}</button>
+    </form>
+
+    {% if auth_mode != 'register' %}
+    <div class="auth-dev-card">
+      <div>
+        <div class="eyebrow">MODALITÀ SVILUPPO</div>
+        <div class="title">Accesso demo immediato</div>
+        <div class="sub">USER: <strong>LIN</strong> · PASSWORD: <strong>PSW</strong></div>
+      </div>
+      <button class="ghost-btn ghost-btn-strong" type="button" id="dev-mode-button">Usa modalità sviluppo</button>
+    </div>
+    {% endif %}
+  </section>
+</div>
+
+{% if auth_mode != 'register' %}
+<script>
+(function () {
+  const form = document.getElementById('user-auth-form');
+  const button = document.getElementById('dev-mode-button');
+  if (!form || !button) return;
+  const userField = form.querySelector('input[name="email"]');
+  const passwordField = form.querySelector('input[name="password"]');
+  button.addEventListener('click', function () {
+    userField.value = 'LIN';
+    passwordField.value = 'PSW';
+    userField.focus();
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

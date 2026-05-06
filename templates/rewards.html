@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block app_subtitle %}punti e vantaggi del tuo profilo{% endblock %}
+{% block content %}
+<div class="screen rewards-v2">
+  <section class="rewards-hero-card hero-surface">
+    <div class="rewards-hero-copy">
+      <div class="wire-hero-badge">PREMI</div>
+      <h1 class="wire-hero-title">I vantaggi che crescono con te</h1>
+      <p class="wire-copy">I tuoi punti si trasformano in benefici reali: sconti, livelli e premi pronti da usare quando vuoi.</p>
+    </div>
+    <div class="rewards-balance-orb">
+      <span>{{ data.points }}</span>
+      <small>PTS</small>
+    </div>
+  </section>
+
+  <section class="rewards-wallet-grid">
+    <article class="points-master-card rewards-wallet-main">
+      <div class="points-master-top">
+        <div>
+          <div class="eyebrow light">SALDO DISPONIBILE</div>
+          <div class="points-master-value">{{ data.points }}<span>PTS</span></div>
+        </div>
+        <div class="points-ring">{{ data.current_tier.name if data.current_tier else "Base" }}</div>
+      </div>
+      {% if data.next_tier %}
+        {% set pct = (data.points / data.next_tier.points_required) * 100 %}
+        <div class="progress-track"><div class="progress-track-fill" style="width:{{ 100 if pct > 100 else pct }}%"></div></div>
+        <div class="points-master-meta"><span>{{ data.next_tier.points_required - data.points }} pt mancanti</span><span>Prossimo: {{ data.next_tier.name }}</span></div>
+      {% else %}
+        <div class="points-master-meta"><span>Top tier raggiunto</span><span>Continua così</span></div>
+      {% endif %}
+    </article>
+    <article class="reward-perk-card">
+      <div class="eyebrow">VANTAGGIO ATTIVO</div>
+      <h2>€ {{ "%.2f"|format(data.current_tier.discount_eur if data.current_tier else 0) }}</h2>
+      <p>{{ data.current_tier.perk if data.current_tier else "Tier iniziale" }}</p>
+      <a class="ghost-btn" href="{{ url_for('discover', user_id=active_user_id) }}">Usa ora</a>
+    </article>
+  </section>
+
+  <section class="stack-card rewards-tier-card">
+    <div class="section-heading">
+      <div><div class="eyebrow">TIER</div><h2>Percorso di crescita</h2></div>
+    </div>
+    <div class="tier-timeline">
+      {% for tier in data.tiers %}
+      <div class="tier-node {% if data.points >= tier.points_required %}is-unlocked{% endif %}">
+        <div class="tier-dot"></div>
+        <div class="tier-copy"><div class="title">{{ tier.name }}</div><div class="sub">{{ tier.perk }}</div></div>
+        <div class="detail-pill"><small>Da</small><strong>{{ tier.points_required }} pt</strong></div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="stack-card rewards-catalog-card">
+    <div class="section-heading">
+      <div><div class="eyebrow">REWARD</div><h2>Sbloccabili adesso</h2></div>
+      <a class="mini-link" href="{{ url_for('discover', user_id=active_user_id) }}">Scopri attività</a>
+    </div>
+    <div class="reward-grid">
+      {% for reward in data.rewards %}
+      <article class="reward-card {% if data.points >= reward.points_required %}reward-card-ready{% endif %}">
+        <div class="reward-card-top">
+          <div class="reward-icon">◎</div>
+          <span class="status-chip {% if data.points >= reward.points_required %}status-chip-green{% endif %}">{{ reward.points_required }} pt</span>
+        </div>
+        <div class="title">{{ reward.name }}</div>
+        <div class="sub">{{ reward.description }}</div>
+        <button class="primary-btn" type="button" {% if data.points < reward.points_required %}disabled{% endif %}>{% if data.points >= reward.points_required %}Riscatta{% else %}Bloccato{% endif %}</button>
+      </article>
+      {% else %}
+      <div class="placeholder-panel"><div class="title">Nessun premio disponibile</div></div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="stack-card rewards-history-card">
+    <div class="section-heading"><div><div class="eyebrow">STORICO</div><h2>Ultimi movimenti</h2></div></div>
+    <div class="ledger-list">
+      {% for row in data.ledger[:8] %}
+      <div class="ledger-row">
+        <div class="ledger-icon">+</div>
+        <div class="booking-list-copy"><div class="title">{{ row.description }}</div><div class="sub">{{ row.created_at|dt("%d %b · %H:%M") }}</div></div>
+        <span class="status-chip status-chip-green">+{{ row.points }}</span>
+      </div>
+      {% else %}
+      <div class="placeholder-panel"><div class="title">Ancora nessun movimento punti</div></div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

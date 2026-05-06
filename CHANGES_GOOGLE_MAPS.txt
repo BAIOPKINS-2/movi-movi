@@ -1,0 +1,16 @@
+Google Maps integration added.
+
+Files updated:
+- app.py
+- api/routes.py
+- templates/discover.html
+- templates/booking_detail.html
+- static/app.css
+- .env.example
+
+What changed:
+- Added GOOGLE_MAPS_API_KEY support via .env.
+- Discover page now loads Google Maps and fetches /api/discover/map.
+- Map shows the user position (when available) and all gyms with available slots.
+- Clicking a gym marker shows slot/activity info.
+- Booking detail page now shows the booked gym and the user position on Google Maps.

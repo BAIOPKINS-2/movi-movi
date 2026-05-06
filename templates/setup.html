@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block app_subtitle %}configurazione integrazioni{% endblock %}
+{% block content %}
+<div class="screen">
+  <section class="wire-hero hero-surface">
+    <div class="wire-hero-badge">SETUP</div>
+    <h1 class="wire-hero-title">Chiavi e servizi esterni</h1>
+    <p class="wire-copy">Qui trovi tutto quello che serve per collegare AI, meteo, mappe e pagamenti reali.</p>
+  </section>
+
+  {% for api in api_catalog %}
+  <section class="stack-card">
+    <div class="section-heading"><div><div class="eyebrow">{{ api.kind }}</div><h2>{{ api.name }}</h2></div></div>
+    <div class="sub">{{ api.purpose }}</div>
+    <div class="policy-box" style="margin-top:12px">
+      <strong>ENV</strong>
+      <p>{{ api.env }}</p>
+      <strong>Setup</strong>
+      <p>{{ api.setup }}</p>
+      <small>{{ api.price_note }}</small>
+    </div>
+  </section>
+  {% endfor %}
+
+  <section class="stack-card">
+    <div class="section-heading"><div><div class="eyebrow">ENDPOINT</div><h2>Route interne</h2></div></div>
+    {% for endpoint in endpoints %}
+    <div class="booking-list-item">
+      <div class="booking-list-copy">
+        <div class="title">{{ endpoint.path }}</div>
+        <div class="sub">{{ endpoint.use }}</div>
+      </div>
+      <span class="status-chip">{{ endpoint.method }}</span>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Movitae | Stabilization UI</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121933;
+      --panel-2:#182142;
+      --text:#eef2ff;
+      --muted:#a7b0d6;
+      --accent:#7c9cff;
+      --ok:#2ecc71;
+      --warn:#ffb84d;
+      --todo:#93a1c6;
+      --border:rgba(255,255,255,.08);
+      --danger:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+      background:linear-gradient(180deg,#0b1020 0%,#0e1630 100%);
+      color:var(--text);
+    }
+    .container{
+      max-width:1180px;
+      margin:0 auto;
+      padding:24px 18px 48px;
+    }
+    .hero{
+      display:grid;
+      grid-template-columns:1.3fr .9fr;
+      gap:18px;
+      margin-bottom:18px;
+    }
+    .card{
+      background:rgba(18,25,51,.95);
+      border:1px solid var(--border);
+      border-radius:20px;
+      padding:18px;
+      box-shadow:0 12px 30px rgba(0,0,0,.22);
+    }
+    h1,h2,h3,p{margin:0}
+    h1{font-size:32px; line-height:1.05; margin-bottom:10px}
+    h2{font-size:20px; margin-bottom:14px}
+    h3{font-size:16px; margin-bottom:10px}
+    p{color:var(--muted); line-height:1.45}
+    .hero p strong,.muted strong{color:#fff}
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px;
+      border-radius:999px;
+      font-size:12px;
+      letter-spacing:.02em;
+      border:1px solid var(--border);
+      background:rgba(255,255,255,.04);
+      color:#fff;
+      margin-bottom:14px;
+    }
+    .dot{width:8px;height:8px;border-radius:50%}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px}
+    .metric{
+      background:var(--panel-2);
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:14px;
+    }
+    .metric small{display:block;color:var(--muted);margin-bottom:8px}
+    .metric strong{font-size:18px}
+    .roadmap{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:12px;
+      margin-bottom:18px;
+    }
+    .step{
+      background:rgba(24,33,66,.95);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+    }
+    .step::before{
+      content:"";
+      position:absolute;
+      inset:0 auto 0 0;
+      width:4px;
+      background:var(--todo);
+    }
+    .step.in_progress::before{background:var(--warn)}
+    .step.done::before{background:var(--ok)}
+    .step.next::before{background:var(--accent)}
+    .status{
+      display:inline-block;
+      font-size:11px;
+      text-transform:uppercase;
+      letter-spacing:.08em;
+      border-radius:999px;
+      padding:5px 8px;
+      margin-bottom:12px;
+      background:rgba(255,255,255,.06);
+      color:#fff;
+    }
+    .step p{font-size:14px; min-height:62px}
+    .step .when{display:block;margin-top:12px;color:#fff;font-weight:600;font-size:13px}
+    .workspace{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+    .stack{display:grid;gap:12px}
+    .form-card{
+      background:var(--panel-2);
+      border:1px solid var(--border);
+      border-radius:18px;
+      padding:14px;
+    }
+    .fields{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+    }
+    label{
+      display:block;
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:6px;
+    }
+    input, select, textarea{
+      width:100%;
+      border:none;
+      outline:none;
+      background:#0d1430;
+      color:#fff;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:12px;
+      padding:10px 12px;
+      font:inherit;
+    }
+    textarea{min-height:90px; resize:vertical}
+    .actions{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:12px;
+    }
+    button{
+      border:none;
+      outline:none;
+      cursor:pointer;
+      border-radius:12px;
+      padding:10px 14px;
+      font-weight:700;
+      color:#081124;
+      background:#cfe0ff;
+    }
+    button.secondary{
+      background:transparent;
+      color:#fff;
+      border:1px solid var(--border);
+    }
+    .response{
+      min-height:760px;
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .response pre{
+      margin:0;
+      white-space:pre-wrap;
+      word-break:break-word;
+      background:#091127;
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;
+      padding:14px;
+      font-size:13px;
+      color:#d9e5ff;
+      min-height:520px;
+      overflow:auto;
+    }
+    .hint{
+      color:var(--muted);
+      font-size:13px;
+      margin-top:8px;
+    }
+    .mini{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .badge-ok{color:var(--ok)}
+    .badge-warn{color:var(--warn)}
+    .badge-accent{color:var(--accent)}
+    @media (max-width: 980px){
+      .hero,.workspace,.roadmap{grid-template-columns:1fr}
+      .grid-3,.mini,.fields{grid-template-columns:1fr}
+      .response{min-height:auto}
+      .response pre{min-height:280px}
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <div class="card">
+        <div class="pill"><span class="dot" style="background:var(--warn)"></span> UI demo semplice per capire cosa stiamo facendo</div>
+        <h1>Movitae stabilization panel</h1>
+        <p>
+          Questa schermata serve a <strong>rendere visibile il lavoro in corso</strong> e a
+          <strong>provare le richieste principali senza Postman o curl</strong>.
+          L'idea non è fare la UI finale del prodotto, ma una <strong>console semplice</strong>
+          che mostri dove siamo, cosa stiamo sistemando adesso e cosa viene dopo.
+        </p>
+        <div class="grid-3">
+          <div class="metric">
+            <small>Fase attuale</small>
+            <strong>Fix database</strong>
+          </div>
+          <div class="metric">
+            <small>Subito dopo</small>
+            <strong>Auth + API base</strong>
+          </div>
+          <div class="metric">
+            <small>Obiettivo finale</small>
+            <strong>Deploy demo</strong>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Come leggere questa UI</h2>
+        <p class="muted">
+          In alto vedi il <strong>punto del piano</strong>. Sotto puoi lanciare le richieste base:
+          registrazione, login, raccomandazione AI e chat. A destra vedi la risposta grezza del backend,
+          così capiamo subito <strong>se una fase è pronta oppure no</strong>.
+        </p>
+        <div class="mini" style="margin-top:16px;">
+          <div class="metric">
+            <small>Quando</small>
+            <strong>Adesso = sistemare fondamenta</strong>
+          </div>
+          <div class="metric">
+            <small>Indicatore di successo</small>
+            <strong>Flusso cliccabile e leggibile</strong>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="roadmap">
+      {% for item in roadmap %}
+      <div class="step {{ item.status }}">
+        <span class="status">
+          {% if item.status == 'in_progress' %}In corso{% elif item.status == 'next' %}Subito dopo{% elif item.status == 'done' %}Fatto{% else %}Pianificato{% endif %}
+        </span>
+        <h3>{{ item.title }}</h3>
+        <p>{{ item.summary }}</p>
+        <span class="when">{{ item.when }}</span>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="workspace">
+      <div class="card stack">
+        <div>
+          <h2>Prova l'app senza scrivere richieste a mano</h2>
+          <p>Compila i campi minimi e usa i pulsanti. La UI salva automaticamente lo <strong>user_id</strong> quando registri o fai login.</p>
+        </div>
+
+        <div class="form-card">
+          <h3>1. Registrazione utente</h3>
+          <div class="fields">
+            <div>
+              <label for="register-email">Email</label>
+              <input id="register-email" type="email" placeholder="utente@movitae.local">
+            </div>
+            <div>
+              <label for="register-password">Password</label>
+              <input id="register-password" type="password" placeholder="password">
+            </div>
+            <div>
+              <label for="register-energy">Energia</label>
+              <select id="register-energy">
+                <option value="low">low</option>
+                <option value="medium" selected>medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div>
+              <label for="register-stress">Stress</label>
+              <select id="register-stress">
+                <option value="low">low</option>
+                <option value="medium" selected>medium</option>
+                <option value="high">high</option>
+              </select>
+            </div>
+            <div>
+              <label for="register-goal">Goal</label>
+              <select id="register-goal">
+                <option value="movement" selected>movement</option>
+                <option value="fitness">fitness</option>
+                <option value="relax">relax</option>
+                <option value="recovery">recovery</option>
+              </select>
+            </div>
+            <div>
+              <label for="register-location">Location type</label>
+              <select id="register-location">
+                <option value="home" selected>home</option>
+                <option value="outdoor">outdoor</option>
+                <option value="gym">gym</option>
+                <option value="any">any</option>
+              </select>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="register-btn">Registra utente</button>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <h3>2. Login</h3>
+          <div class="fields">
+            <div>
+              <label for="login-email">Email</label>
+              <input id="login-email" type="email" placeholder="utente@movitae.local">
+            </div>
+            <div>
+              <label for="login-password">Password</label>
+              <input id="login-password" type="password" placeholder="password">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="login-btn">Fai login</button>
+            <button class="secondary" id="copy-register-to-login">Usa i dati sopra</button>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <h3>3. Raccomandazione AI</h3>
+          <div class="fields">
+            <div>
+              <label for="user-id">User ID</label>
+              <input id="user-id" type="number" placeholder="si compila dopo login">
+            </div>
+            <div>
+              <label for="recommend-location">Via o zona</label>
+              <input id="recommend-location" type="text" placeholder="Es. Via Cola di Rienzo, Roma">
+              <input id="recommend-latitude" type="hidden">
+              <input id="recommend-longitude" type="hidden">
+            </div>
+          </div>
+          <div class="actions">
+            <button id="recommend-btn">Chiedi una raccomandazione</button>
+            <button class="secondary" id="recommend-find-location" type="button">Trova posizione</button>
+          </div>
+        </div>
+
+        <div class="form-card">
+          <h3>4. Chat AI</h3>
+          <div>
+            <label for="chat-message">Messaggio</label>
+            <textarea id="chat-message" placeholder="Es: cosa posso fare stasera?"></textarea>
+          </div>
+          <div class="actions">
+            <button id="chat-btn">Invia alla chat</button>
+            <button class="secondary" id="health-btn">Controlla health</button>
+          </div>
+          <div class="hint">Questa parte serve a mostrare il flusso: utente → preferenze utente → risposta AI → debug.</div>
+        </div>
+      </div>
+
+      <div class="card response">
+        <div>
+          <h2>Cosa sta succedendo adesso</h2>
+          <p>
+            <span class="badge-warn">In corso:</span> consolidamento DB.<br>
+            <span class="badge-accent">Subito dopo:</span> pulizia auth e flusso API.<br>
+            <span class="badge-ok">Poi:</span> demo coerente verso il deploy.
+          </p>
+        </div>
+
+        <div class="metric">
+          <small>Ultimo step eseguito</small>
+          <strong id="last-action">Nessuna azione ancora</strong>
+        </div>
+
+        <div class="metric">
+          <small>Stato utente corrente</small>
+          <strong id="current-user">Nessun user_id salvato</strong>
+        </div>
+
+        <pre id="response-box">Qui compariranno le risposte del backend.</pre>
+      </div>
+    </section>
+  </div>
+
+<script>
+  const responseBox = document.getElementById('response-box');
+  const currentUser = document.getElementById('current-user');
+  const lastAction = document.getElementById('last-action');
+  const userIdInput = document.getElementById('user-id');
+
+  function setUserId(value) {
+    if (!value) return;
+    localStorage.setItem('movitae_user_id', value);
+    userIdInput.value = value;
+    currentUser.textContent = 'User ID salvato: ' + value;
+  }
+
+  function syncStoredUser() {
+    const stored = localStorage.getItem('movitae_user_id');
+    if (stored) {
+      userIdInput.value = stored;
+      currentUser.textContent = 'User ID salvato: ' + stored;
+    }
+  }
+
+  function showResponse(title, data) {
+    lastAction.textContent = title;
+    responseBox.textContent = typeof data === 'string'
+      ? data
+      : JSON.stringify(data, null, 2);
+  }
+
+  async function callApi(title, url, method = 'GET', body = null) {
+    try {
+      const options = { method, headers: {} };
+      if (body) {
+        options.headers['Content-Type'] = 'application/json';
+        options.body = JSON.stringify(body);
+      }
+      const response = await fetch(url, options);
+      const data = await response.json();
+      showResponse(title + ' [' + response.status + ']', data);
+
+      if (data.user_id) {
+        setUserId(data.user_id);
+      }
+
+      return data;
+    } catch (error) {
+      showResponse(title + ' [errore]', { error: error.message });
+    }
+  }
+
+  document.getElementById('copy-register-to-login').addEventListener('click', () => {
+    document.getElementById('login-email').value = document.getElementById('register-email').value;
+    document.getElementById('login-password').value = document.getElementById('register-password').value;
+    lastAction.textContent = 'Dati di registrazione copiati nel login';
+  });
+
+  document.getElementById('register-btn').addEventListener('click', () => {
+    const payload = {
+      email: document.getElementById('register-email').value,
+      password: document.getElementById('register-password').value,
+      energy_level: document.getElementById('register-energy').value,
+      stress_level: document.getElementById('register-stress').value,
+      goal: document.getElementById('register-goal').value,
+      location_type: document.getElementById('register-location').value
+    };
+    callApi('Registrazione utente', '/auth/register', 'POST', payload);
+  });
+
+  document.getElementById('login-btn').addEventListener('click', () => {
+    const payload = {
+      email: document.getElementById('login-email').value,
+      password: document.getElementById('login-password').value
+    };
+    callApi('Login utente', '/auth/login', 'POST', payload);
+  });
+
+  document.getElementById('recommend-btn').addEventListener('click', () => {
+    const payload = {
+      user_id: Number(document.getElementById('user-id').value),
+      latitude: document.getElementById('recommend-latitude').value ? Number(document.getElementById('recommend-latitude').value) : null,
+      longitude: document.getElementById('recommend-longitude').value ? Number(document.getElementById('recommend-longitude').value) : null
+    };
+    callApi('Raccomandazione AI', '/ai/recommend', 'POST', payload);
+  });
+
+  document.getElementById('chat-btn').addEventListener('click', () => {
+    const payload = {
+      user_id: Number(document.getElementById('user-id').value),
+      latitude: document.getElementById('recommend-latitude').value ? Number(document.getElementById('recommend-latitude').value) : null,
+      longitude: document.getElementById('recommend-longitude').value ? Number(document.getElementById('recommend-longitude').value) : null,
+      message: document.getElementById('chat-message').value
+    };
+    callApi('Chat AI', '/ai/chat', 'POST', payload);
+  });
+
+  document.getElementById('health-btn').addEventListener('click', () => {
+    callApi('Health check', '/health', 'GET');
+  });
+
+  syncStoredUser();
+  callApi('Info iniziale', '/api/info', 'GET');
+</script>
+</body>
+</html>

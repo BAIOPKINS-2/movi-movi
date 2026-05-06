@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#151b24"/><stop offset="100%" stop-color="#4f5662"/></linearGradient></defs>
+  <rect width="600" height="320" rx="28" fill="url(#g)"/>
+  <rect x="64" y="94" width="472" height="168" rx="22" fill="#222934"/>
+  <rect x="88" y="112" width="146" height="132" rx="16" fill="#2d3745"/>
+  <rect x="254" y="112" width="104" height="132" rx="16" fill="#2d3745"/>
+  <rect x="378" y="112" width="134" height="132" rx="16" fill="#2d3745"/>
+  <path d="M226 186h48m-160 0h76m160 0h132" stroke="#7e8899" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="300" cy="164" r="28" fill="#c90d12"/>
+  <path d="M300 194v44m-28-28l28-20 28 20" stroke="#fff" stroke-width="12" stroke-linecap="round"/>
+  <rect x="30" y="24" width="132" height="38" rx="19" fill="rgba(255,255,255,.15)"/><text x="96" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#fff">Studio Fitness</text>
+</svg>

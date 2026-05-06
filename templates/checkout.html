@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block app_subtitle %}checkout e pagamento{% endblock %}
+{% block content %}
+<div class="screen booking-detail-screen">
+  <section class="hero-media-card">
+    <div class="booking-hero-image">
+      <img src="{{ url_for('static', filename='placeholder-yoga.jpg' if data.slot.goal == 'relax' else 'placeholder-running.jpg' if data.slot.goal == 'fitness' else 'placeholder-nature.jpg' if data.slot.goal == 'recovery' else 'placeholder-salomon.jpg') }}" alt="{{ data.slot.activity_name }}">
+    </div>
+    <div class="hero-media-overlay">
+      <span class="status-chip">Checkout</span>
+      <h1>{{ data.slot.activity_name }}</h1>
+      <p>{{ data.slot.gym_name }} · {{ data.slot.city }}</p>
+    </div>
+  </section>
+
+  <section class="calendar-card">
+    <div class="eyebrow">CONFERMA LA LEZIONE</div>
+    <div class="calendar-strip dates booking-dates">
+      <span>{{ data.slot.start_at|dt("%d") }}</span>
+      <span class="active">{{ data.slot.start_at|dt("%d") }}</span>
+      <span>{{ data.slot.end_at|dt("%d") }}</span>
+    </div>
+    <div class="time-chip-grid">
+      <span class="time-chip">{{ data.slot.start_at|dt("%H:%M") }}</span>
+      <span class="time-chip">{{ data.slot.end_at|dt("%H:%M") }}</span>
+      <span class="time-chip active">{{ data.slot.duration }} min</span>
+    </div>
+    <div class="booking-change-note">{{ data.slot.address }} · {{ data.slot.city }}</div>
+  </section>
+
+  <section class="payment-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">RIEPILOGO PAGAMENTO</div>
+        <h2>Pagamento contestuale</h2>
+      </div>
+      <span class="status-chip status-chip-green">Posto bloccato al checkout</span>
+    </div>
+    <div class="summary-line"><span>Lezione</span><strong>€ {{ "%.2f"|format(data.payment_preview.subtotal_eur) }}</strong></div>
+    <div class="summary-line"><span>Sconto tier {{ data.payment_preview.tier_name }}</span><strong>- € {{ "%.2f"|format(data.payment_preview.tier_discount_eur) }}</strong></div>
+    <div class="summary-line"><span>Fee servizio</span><strong>€ {{ "%.2f"|format(data.payment_preview.service_fee_eur) }}</strong></div>
+    <div class="summary-line summary-line-total"><span>Totale da pagare</span><strong>€ {{ "%.2f"|format(data.payment_preview.final_price_eur) }}</strong></div>
+    <div class="policy-box">
+      <strong>Conferma & accesso</strong>
+      <p>{{ data.payment_preview.otp_note }}</p>
+    </div>
+  </section>
+
+  <section class="stack-card checkout-form-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">DETTAGLI PAGAMENTO</div>
+        <h2>Completa la prenotazione</h2>
+      </div>
+    </div>
+    <form method="post" class="checkout-form">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="payment_method" value="card">
+
+      <label class="field-label">Nome titolare
+        <input class="text-input" type="text" name="cardholder_name" placeholder="Mario Rossi" required>
+      </label>
+
+      <label class="field-label">Numero carta
+        <input class="text-input" type="text" name="card_number" inputmode="numeric" maxlength="19" placeholder="4242 4242 4242 4242" required>
+      </label>
+
+      <div class="inline-fields">
+        <label class="field-label">Scadenza
+          <input class="text-input" type="text" name="expiry" maxlength="5" placeholder="12/28" required>
+        </label>
+        <label class="field-label">CVV
+          <input class="text-input" type="password" name="cvv" maxlength="4" placeholder="123" required>
+        </label>
+      </div>
+
+      <div class="confirm-box">
+        <label class="checkbox-row">
+          <input type="checkbox" name="terms_accepted" value="1" required>
+          <span>Accetto termini, policy di cancellazione e trattamento del pagamento.</span>
+        </label>
+        <label class="checkbox-row">
+          <input type="checkbox" name="payment_confirmed" value="1" required>
+          <span>Confermo il pagamento e la generazione del mio codice OTP univoco.</span>
+        </label>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-pill"><small>Lezione</small><strong>{{ data.slot.activity_name }}</strong></div>
+        <div class="detail-pill"><small>Centro</small><strong>{{ data.slot.gym_name }}</strong></div>
+        <div class="detail-pill"><small>Punti</small><strong>+{{ data.payment_preview.points_earned }}</strong></div>
+        <div class="detail-pill"><small>Ingresso</small><strong>OTP a 6 cifre</strong></div>
+      </div>
+
+      <button class="primary-btn" type="submit">Paga e conferma posto</button>
+      <a class="skip-link" href="{{ url_for('discover', user_id=active_user_id) }}">Torna alla scoperta</a>
+    </form>
+  </section>
+</div>
+{% endblock %}

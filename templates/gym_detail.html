@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block app_subtitle %}dettaglio palestra{% endblock %}
+{% block content %}
+<div class="screen gym-detail-screen">
+  <section class="wire-hero hero-surface gym-detail-hero">
+    <div class="wire-hero-badge">PALESTRA</div>
+    <div class="wire-hero-row discover-hero-row">
+      <div>
+        <h1 class="wire-hero-title">{{ data.gym.name }}</h1>
+        <p class="wire-copy">{{ data.gym.address }}{% if data.gym.city %} · {{ data.gym.city }}{% endif %}</p>
+      </div>
+      <div class="discover-hero-bubble">
+        <div class="hero-mini-label">slot attivi</div>
+        <div class="hero-mini-value">{{ data.slots|length }}</div>
+      </div>
+    </div>
+    <div class="discover-hero-metrics">
+      <div class="hero-metric-pill">
+        <span class="hero-metric-label">Corsi</span>
+        <strong>{{ data.activities|length }}</strong>
+      </div>
+      <div class="hero-metric-pill">
+        <span class="hero-metric-label">Centro</span>
+        <strong>{{ data.gym.city or 'Movitae' }}</strong>
+      </div>
+      <div class="hero-metric-pill">
+        <span class="hero-metric-label">Distanza</span>
+        <strong>{% if data.gym.distance_hint %}{{ "%.1f"|format(data.gym.distance_hint) }} km{% else %}n/d{% endif %}</strong>
+      </div>
+    </div>
+  </section>
+
+  <section class="discover-overview-grid gym-detail-overview">
+    <article class="stack-card gym-info-card">
+      <div class="section-heading compact">
+        <div>
+          <div class="eyebrow">INFO PALESTRA</div>
+          <h2>Dove trovarla</h2>
+        </div>
+      </div>
+      <div class="discover-summary-list">
+        <div class="summary-row">
+          <span>Indirizzo</span>
+          <strong>{{ data.gym.address or 'Non disponibile' }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Città</span>
+          <strong>{{ data.gym.city or 'Non disponibile' }}</strong>
+        </div>
+        <div class="summary-row">
+          <span>Coordinate</span>
+          <strong>{% if data.gym.latitude and data.gym.longitude %}{{ "%.4f"|format(data.gym.latitude) }}, {{ "%.4f"|format(data.gym.longitude) }}{% else %}Non disponibili{% endif %}</strong>
+        </div>
+      </div>
+      {% if data.gym.latitude and data.gym.longitude %}
+      <div class="gym-action-row">
+        <a class="primary-btn" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query={{ data.gym.latitude }},{{ data.gym.longitude }}">Apri mappa</a>
+        <a class="ghost-btn" href="{{ url_for('discover', user_id=active_user_id) }}">Torna a Scopri</a>
+      </div>
+      {% endif %}
+    </article>
+
+    <article class="stack-card gym-courses-card">
+      <div class="section-heading compact">
+        <div>
+          <div class="eyebrow">CORSI DISPONIBILI</div>
+          <h2>Attività presenti</h2>
+        </div>
+      </div>
+      <div class="gym-goal-tags">
+        {% for goal in data.goal_tags %}
+        <span class="status-chip">{{ goal|goal_label }}</span>
+        {% endfor %}
+      </div>
+      <div class="gym-course-list">
+        {% for activity in data.activities %}
+        <article class="gym-course-item">
+          <div>
+            <div class="title">{{ activity.name }}</div>
+            <div class="sub">{{ activity.goal|goal_label }} · {{ activity.intensity }} · {{ activity.duration }} min</div>
+            {% if activity.description %}<p class="wire-copy">{{ activity.description }}</p>{% endif %}
+          </div>
+          <span class="status-chip">{{ activity.scheduled_slots or 0 }} slot</span>
+        </article>
+        {% else %}
+        <div class="placeholder-panel">
+          <div class="title">Nessun corso configurato</div>
+          <div class="sub">Aggiungi attività a questa palestra per mostrarle nella scheda.</div>
+        </div>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="stack-card" id="gym-slot-list">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">PRENOTA</div>
+        <h2>Prossimi slot disponibili</h2>
+      </div>
+      <span class="status-chip">{{ data.slots|length }} slot</span>
+    </div>
+    <div class="discover-slot-stack">
+      {% for slot in data.slots %}
+      <article class="discover-slot-card">
+        <div class="discover-slot-image"><img src="{{ url_for('static', filename='placeholder-yoga.jpg' if slot.goal == 'relax' else 'placeholder-running.jpg' if slot.goal == 'fitness' else 'placeholder-nature.jpg' if slot.goal == 'recovery' else 'placeholder-salomon.jpg') }}" alt="{{ slot.activity_name }}"></div>
+        <div class="discover-slot-copy">
+          <div class="slot-top-line">
+            <div>
+              <div class="title">{{ slot.activity_name }}</div>
+              <div class="sub">{{ slot.start_at|dt("%A %d %b · %H:%M") }}</div>
+            </div>
+            <span class="status-chip">{{ slot.available_spots }} posti</span>
+          </div>
+          <div class="time-chip-grid compact-grid">
+            <span class="time-chip">{{ slot.duration }} min</span>
+            <span class="time-chip">{{ slot.intensity }}</span>
+            <span class="time-chip active">€ {{ "%.0f"|format(slot.price_eur) }}</span>
+          </div>
+          {% if slot.activity_description %}<div class="booking-mini-meta">{{ slot.activity_description }}</div>{% endif %}
+          <div class="slot-footer-actions">
+            <a class="ghost-btn" href="{{ url_for('discover', user_id=active_user_id, goal=slot.goal) }}">Vedi simili</a>
+            <form method="post" action="{{ url_for('book_slot', slot_id=slot.id) }}">
+              <input type="hidden" name="user_id" value="{{ active_user_id }}">
+              <button class="primary-btn" type="submit">Prenota e paga</button>
+            </form>
+          </div>
+        </div>
+      </article>
+      {% else %}
+      <div class="placeholder-panel">
+        <div class="title">Nessuno slot disponibile</div>
+        <div class="sub">Questa palestra è visibile nella mappa ma al momento non ha lezioni prenotabili.</div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

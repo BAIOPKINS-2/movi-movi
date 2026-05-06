@@ -1,0 +1,200 @@
+{% extends "base.html" %}
+{% block app_subtitle %}prenotazione confermata{% endblock %}
+{% block content %}
+<div class="screen booking-detail-screen">
+  <section class="hero-media-card">
+    <div class="booking-hero-image">
+      <img src="{{ url_for('static', filename='placeholder-yoga.jpg' if data.booking.goal == 'relax' else 'placeholder-running.jpg' if data.booking.goal == 'fitness' else 'placeholder-nature.jpg' if data.booking.goal == 'recovery' else 'placeholder-salomon.jpg') }}" alt="{{ data.booking.activity_name }}">
+    </div>
+    <div class="hero-media-overlay">
+      <span class="status-chip status-chip-green">{{ data.booking.status }}</span>
+      <h1>{{ data.booking.activity_name }}</h1>
+      <p>{{ data.booking.gym_name }} · {{ data.booking.city }}</p>
+    </div>
+  </section>
+
+  <section class="calendar-card">
+    <div class="eyebrow">LEZIONE CONFERMATA</div>
+    <div class="calendar-strip dates booking-dates">
+      <span>{{ data.booking.start_at|dt("%d") }}</span>
+      <span class="active">{{ data.booking.start_at|dt("%d") }}</span>
+      <span>{{ data.booking.end_at|dt("%d") }}</span>
+    </div>
+    <div class="eyebrow" style="margin-top:16px">INGRESSO</div>
+    <div class="time-chip-grid">
+      <span class="time-chip">{{ data.booking.start_at|dt("%H:%M") }}</span>
+      <span class="time-chip">{{ data.booking.end_at|dt("%H:%M") }}</span>
+      <span class="time-chip active">{{ data.booking.payment_status }}</span>
+    </div>
+    <div class="booking-change-note">Pagamento confermato il tuo posto è riservato fino all'inizio della lezione.</div>
+    <a class="primary-btn" href="{{ url_for('bookings_view', user_id=active_user_id) }}">Vai alle mie prenotazioni</a>
+  </section>
+
+  <section class="info-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">CODICE DI ACCESSO</div>
+        <h2>OTP univoco</h2>
+      </div>
+      <span class="status-chip">6 cifre</span>
+    </div>
+    <div class="otp-panel">
+      <div class="otp-code">{{ data.booking.otp_code or "------" }}</div>
+      <div class="otp-meta">Ref {{ data.booking.payment_reference or "n/a" }} · valido fino a {{ data.booking.start_at|dt("%H:%M") }}</div>
+    </div>
+    <p class="wire-copy centered small-copy">Mostra l'OTP all'ingresso della palestra per effettuare il check-in. Puoi rigenerarlo se necessario.</p>
+    <form method="post" action="{{ url_for('booking_regenerate_otp', booking_id=data.booking.id) }}" class="otp-actions">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <button class="ghost-pill-btn" type="submit">Rigenera OTP</button>
+    </form>
+    <div class="detail-grid">
+      <div class="detail-pill"><small>Data</small><strong>{{ data.booking.start_at|dt("%a %d %b") }}</strong></div>
+      <div class="detail-pill"><small>Orario</small><strong>{{ data.booking.start_at|dt("%H:%M") }}–{{ data.booking.end_at|dt("%H:%M") }}</strong></div>
+      <div class="detail-pill"><small>Durata</small><strong>{{ data.booking.duration }} min</strong></div>
+      <div class="detail-pill"><small>Pagamento</small><strong>{{ data.booking.payment_status }}</strong></div>
+    </div>
+  </section>
+
+  <section class="payment-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">RIEPILOGO PAGAMENTO</div>
+        <h2>Conferma finale</h2>
+      </div>
+      <span class="status-chip status-chip-green">Pagato</span>
+    </div>
+    <div class="summary-line"><span>Costo lezione</span><strong>€ {{ "%.2f"|format(data.booking.list_price_eur) }}</strong></div>
+    <div class="summary-line"><span>Sconto tier</span><strong>- € {{ "%.2f"|format(data.booking.discount_eur) }}</strong></div>
+    <div class="summary-line"><span>Metodo</span><strong>{{ data.booking.payment_method or "card" }}</strong></div>
+    <div class="summary-line summary-line-total"><span>Totale pagato</span><strong>€ {{ "%.2f"|format(data.booking.final_price_eur) }}</strong></div>
+    <div class="policy-box">
+      <strong>Policy di cancellazione</strong>
+      <p>Rimborso completo disponibile se annulli almeno 2 ore prima dell'inizio della sessione. Il codice OTP resta attivo fino all'inizio della lezione.</p>
+    </div>
+  </section>
+
+  <section class="map-stack-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">POSIZIONE</div>
+        <h2>Palestra e utente</h2>
+      </div>
+    </div>
+    <div id="booking-google-map" class="booking-google-map"></div>
+    <div id="booking-map-status" class="discover-map-status" style="margin-top:12px">
+      {% if google_maps_api_key %}
+        Sto caricando la tua posizione e il centro prenotato…
+      {% else %}
+        Aggiungi GOOGLE_MAPS_API_KEY nel file .env per attivare la mappa live.
+      {% endif %}
+    </div>
+    <div class="map-legend-row">
+      <span><i class="legend-dot user"></i>Utente</span>
+      <span><i class="legend-dot gym"></i>Palestra</span>
+    </div>
+  </section>
+</div>
+<script>
+(function () {
+  const mapNode = document.getElementById('booking-google-map');
+  const statusNode = document.getElementById('booking-map-status');
+  if (!mapNode || !statusNode) return;
+
+  const key = {{ google_maps_api_key|tojson }};
+  const userLat = {{ data.profile.latitude|tojson }};
+  const userLng = {{ data.profile.longitude|tojson }};
+  const gymLat = {{ data.booking.latitude|tojson }};
+  const gymLng = {{ data.booking.longitude|tojson }};
+  const gymName = {{ data.booking.gym_name|tojson }};
+  const gymAddress = {{ (data.booking.address ~ ' · ' ~ data.booking.city)|tojson }};
+
+  function setStatus(message, kind) {
+    statusNode.textContent = message;
+    statusNode.classList.remove('is-error', 'is-success');
+    if (kind) statusNode.classList.add(kind);
+  }
+
+  function loadGoogleMaps(apiKey) {
+    return new Promise(function (resolve, reject) {
+      if (window.google && window.google.maps) {
+        resolve(window.google.maps);
+        return;
+      }
+      const callbackName = '__movitaeBookingGoogleInit';
+      window[callbackName] = function () {
+        resolve(window.google.maps);
+        delete window[callbackName];
+      };
+      const script = document.createElement('script');
+      script.src = 'https://maps.googleapis.com/maps/api/js?key=' + encodeURIComponent(apiKey) + '&callback=' + callbackName;
+      script.async = true;
+      script.defer = true;
+      script.onerror = function () {
+        reject(new Error('Google Maps non disponibile'));
+      };
+      document.head.appendChild(script);
+    });
+  }
+
+  if (!key) {
+    setStatus('Aggiungi GOOGLE_MAPS_API_KEY nel file .env per attivare la mappa live.', 'is-error');
+    return;
+  }
+  if (userLat == null || userLng == null || gymLat == null || gymLng == null) {
+    setStatus('Servono coordinate utente e palestra per mostrare la mappa.', 'is-error');
+    return;
+  }
+
+  loadGoogleMaps(key).then(function () {
+    const userPosition = { lat: Number(userLat), lng: Number(userLng) };
+    const gymPosition = { lat: Number(gymLat), lng: Number(gymLng) };
+    const map = new google.maps.Map(mapNode, {
+      center: userPosition,
+      zoom: 12,
+      mapTypeControl: false,
+      streetViewControl: false,
+      fullscreenControl: false,
+    });
+
+    const bounds = new google.maps.LatLngBounds();
+    bounds.extend(userPosition);
+    bounds.extend(gymPosition);
+
+    new google.maps.Marker({
+      position: userPosition,
+      map: map,
+      title: 'Tu sei qui',
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 9,
+        fillColor: '#1f1f1f',
+        fillOpacity: 1,
+        strokeColor: '#ffffff',
+        strokeWeight: 3,
+      },
+    });
+
+    new google.maps.Marker({
+      position: gymPosition,
+      map: map,
+      title: gymName,
+      icon: 'https://maps.google.com/mapfiles/ms/icons/red-dot.png',
+    });
+
+    const info = new google.maps.InfoWindow({
+      content: '<strong>' + gymName + '</strong><br>' + gymAddress,
+    });
+
+    map.addListener('idle', function () {
+      info.open({ anchor: null, map: map, shouldFocus: false, position: gymPosition });
+    });
+
+    map.fitBounds(bounds, 48);
+    setStatus('Mappa attiva: stai vedendo la tua posizione e la palestra prenotata.', 'is-success');
+  }).catch(function (error) {
+    console.error(error);
+    setStatus('Errore nel caricamento di Google Maps.', 'is-error');
+  });
+})();
+</script>
+{% endblock %}

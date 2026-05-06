@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block app_subtitle %}il tuo coach personale, sempre con te{% endblock %}
+{% block content %}
+<div class="screen" id="assistant-app" data-user-id="{{ active_user_id }}">
+  <section class="wire-hero hero-surface assistant-top">
+    <div class="wire-hero-row">
+      <div>
+        <div class="wire-hero-badge">COACH MOVI</div>
+        <h1 class="wire-hero-title">Chiedi ciò di cui hai bisogno</h1>
+        <p class="wire-copy">Ricevi consigli pratici, ritrova la giusta energia e lasciati guidare verso l’attività migliore per oggi.</p>
+      </div>
+      {% set mascot_id = 'assistant-mascot' %}{% set mascot_size = 'md' %}{% set mascot_mode = 'hero' %}{% set mascot_behavior = 'assistant' %}{% set mascot_class = 'assistant-mascot' %}{% include "_movi_mascot.html" %}
+    </div>
+  </section>
+
+  <section class="assistant-stat-row">
+    <div class="mini-stat-card"><small>Goal</small><strong>{{ data.profile.goal|goal_label }}</strong></div>
+    <div class="mini-stat-card"><small>Tempo</small><strong>{{ data.profile.available_time }} min</strong></div>
+    <div class="mini-stat-card"><small>Energia</small><strong>{{ data.profile.energy_level|energy_label }}</strong></div>
+  </section>
+
+  <section class="chat-wire-card">
+    <div class="section-heading">
+      <div><div class="eyebrow">CHAT LIVE</div><h2>Coach Movi</h2></div>
+      <span class="status-chip" id="intent-pill">{{ ai_preview.intent if ai_preview else 'general_chat' }}</span>
+    </div>
+    <div class="chat-thread" id="chat-thread">
+      <div class="chat-msg">Ciao {{ data.profile.name.split()[0] if data.profile and data.profile.name else 'tu' }}! Possiamo parlare liberamente oppure trovare un'attività adatta a te.</div>
+      {% if ai_preview %}
+      <div class="chat-msg user">{{ request.form.get('message') or '' }}</div>
+      <div class="chat-msg">{{ ai_preview.ai_response }}</div>
+      {% endif %}
+    </div>
+
+    <div class="quick-bubbles" id="quick-prompts">
+      <button class="quick-bubble active" type="button" data-message="Ho solo 10 minuti e sono un po' stanco.">10 min</button>
+      <button class="quick-bubble" type="button" data-message="Oggi sono stressato, aiutami a capire cosa mi farebbe bene.">Relax</button>
+      <button class="quick-bubble" type="button" data-message="Cosa mi consigli come attività oggi?">Consigliami</button>
+      <button class="quick-bubble" type="button" data-message="Parliamo un attimo, oggi sono demotivato.">Parliamo</button>
+    </div>
+
+    <form id="assistant-form" class="chat-input">
+      <textarea name="message" id="assistant-message" placeholder="Scrivi qui..."></textarea>
+      <button class="chat-send" id="assistant-send" type="submit">↑</button>
+    </form>
+    <div id="assistant-status" class="discover-map-status"></div>
+  </section>
+
+  <section class="assistant-result-card {% if not ai_preview or ai_preview.error %}is-hidden{% endif %}" id="assistant-result">
+    <div class="assistant-result-media"><img id="assistant-result-image" src="{{ url_for('static', filename='placeholder-salomon.jpg') }}" alt="Suggerimento"></div>
+    <div style="flex:1">
+      <span class="status-chip status-chip-green" id="assistant-result-badge">{% if ai_preview and ai_preview.activity %}Suggerimento coach{% else %}Risposta organica{% endif %}</span>
+      <h3 id="assistant-result-title">{{ ai_preview.activity if ai_preview and ai_preview.activity else "Conversazione libera" }}</h3>
+      <p class="sub" id="assistant-result-sub">{% if ai_preview and ai_preview.context %}Goal {{ ai_preview.context.user.goal|goal_label }} · location {{ ai_preview.context.user.location }}{% else %}Movi usa profilo, memoria e preferenze utente.{% endif %}</p>
+      <div class="assistant-meta-row">
+        <span class="meta-tag" id="assistant-result-time">{% if ai_preview and ai_preview.context %}{{ ai_preview.context.user.time }}m{% else %}live{% endif %}</span>
+        <div id="assistant-alternatives">
+          {% if ai_preview and ai_preview.alternatives %}
+            {% for alt in ai_preview.alternatives %}<span class="meta-tag">{{ alt }}</span>{% endfor %}
+          {% endif %}
+        </div>
+      </div>
+      <div class="slot-footer-actions" style="margin-top:12px">
+        <a class="ghost-btn" id="assistant-discover-link" href="{{ url_for('discover', user_id=active_user_id) }}">Apri Scopri</a>
+        <button class="ghost-btn" id="assistant-clear-card" type="button">Nascondi</button>
+      </div>
+    </div>
+  </section>
+</div>
+<script id="assistant-preview-data" type="application/json">{{ {"preview": ai_preview}|tojson }}</script>
+<script>
+(function () {
+  const app = document.getElementById('assistant-app');
+  if (!app) return;
+
+  const userId = Number(app.dataset.userId);
+  const form = document.getElementById('assistant-form');
+  const textarea = document.getElementById('assistant-message');
+  const sendButton = document.getElementById('assistant-send');
+  const status = document.getElementById('assistant-status');
+  const thread = document.getElementById('chat-thread');
+  const resultCard = document.getElementById('assistant-result');
+  const resultBadge = document.getElementById('assistant-result-badge');
+  const resultTitle = document.getElementById('assistant-result-title');
+  const resultSub = document.getElementById('assistant-result-sub');
+  const resultTime = document.getElementById('assistant-result-time');
+  const resultImage = document.getElementById('assistant-result-image');
+  const resultAlternatives = document.getElementById('assistant-alternatives');
+  const discoverLink = document.getElementById('assistant-discover-link');
+  const intentPill = document.getElementById('intent-pill');
+  const clearButton = document.getElementById('assistant-clear-card');
+  const previewDataEl = document.getElementById('assistant-preview-data');
+
+  let previewData = {};
+  try { previewData = JSON.parse(previewDataEl.textContent); } catch (error) { previewData = {}; }
+
+  function labelIntent(intent) {
+    const labels = {
+      general_chat: 'chat libera',
+      wellbeing_advice: 'benessere',
+      activity_recommendation: 'consiglio attività',
+      followup_on_previous_activity: 'alternativa'
+    };
+    return labels[intent] || 'chat libera';
+  }
+
+  function escapeHtml(value) {
+    return String(value || '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
+  }
+
+  function appendMessage(text, role) {
+    const div = document.createElement('div');
+    div.className = 'chat-msg' + (role === 'user' ? ' user' : '');
+    div.innerHTML = escapeHtml(text);
+    thread.appendChild(div);
+    thread.scrollTop = thread.scrollHeight;
+  }
+
+  function setStatus(message, kind) {
+    status.textContent = message;
+    status.classList.remove('is-error', 'is-success', 'is-loading');
+    if (kind) status.classList.add(kind);
+  }
+
+  function renderAlternatives(alternatives) {
+    resultAlternatives.innerHTML = '';
+    (alternatives || []).forEach((name) => {
+      const span = document.createElement('span');
+      span.className = 'meta-tag';
+      span.textContent = name;
+      resultAlternatives.appendChild(span);
+    });
+  }
+
+  function updateResultCard(payload) {
+    const context = payload?.debug?.context || payload?.context || {};
+    const user = context.user || {};
+    const hasActivity = Boolean(payload?.activity);
+
+    intentPill.textContent = labelIntent(payload?.intent);
+    resultCard.classList.remove('is-hidden');
+
+    if (hasActivity) {
+      resultBadge.textContent = payload.intent === 'followup_on_previous_activity' ? 'Alternativa coach' : 'Suggerimento coach';
+      resultTitle.textContent = payload.activity;
+      resultSub.textContent = 'Goal ' + (user.goal || 'movement') + ' · location ' + (user.location || 'home');
+      resultTime.textContent = (user.time || 'live') + 'm';
+      const imageMap = {relax:'/static/placeholder-yoga.jpg', fitness:'/static/placeholder-running.jpg', recovery:'/static/placeholder-nature.jpg', movement:'/static/placeholder-salomon.jpg'};
+      resultImage.src = imageMap[user.goal || 'movement'] || '/static/placeholder-salomon.jpg';
+      discoverLink.href = '/discover?user_id=' + encodeURIComponent(userId) + '&goal=' + encodeURIComponent(user.goal || 'movement');
+      renderAlternatives(payload.alternatives || []);
+    } else {
+      resultBadge.textContent = 'Risposta organica';
+      resultTitle.textContent = 'Conversazione libera';
+      resultSub.textContent = 'Nessuna attività proposta: la risposta segue il tuo messaggio.';
+      resultTime.textContent = 'live';
+      resultImage.src = '/static/placeholder-yoga.jpg';
+      discoverLink.href = '/discover?user_id=' + encodeURIComponent(userId);
+      renderAlternatives([]);
+    }
+  }
+
+  async function sendMessage(message) {
+    appendMessage(message, 'user');
+    document.dispatchEvent(new CustomEvent('movi:watch-thread'));
+    document.dispatchEvent(new CustomEvent('movi:thinking'));
+    setStatus('Sto chiedendo la risposta al backend…', 'is-loading');
+    sendButton.disabled = true;
+    try {
+      const response = await fetch('/ai/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ user_id: userId, message: message })
+      });
+      const payload = await response.json();
+      if (!response.ok || payload.error) throw new Error(payload.error || 'Errore API');
+      appendMessage(payload.ai_response, 'assistant');
+      updateResultCard(payload);
+      document.dispatchEvent(new CustomEvent('movi:reply'));
+      setStatus('Risposta sincronizzata con il backend.', 'is-success');
+    } catch (error) {
+      appendMessage('C’è stato un problema nel collegamento con la chat.', 'assistant');
+      document.dispatchEvent(new CustomEvent('movi:reply'));
+      setStatus(error.message || 'Errore di integrazione API.', 'is-error');
+    } finally {
+      sendButton.disabled = false;
+    }
+  }
+
+  textarea.addEventListener('input', function () {
+    document.dispatchEvent(new CustomEvent('movi:watch-thread'));
+  });
+
+  form.addEventListener('submit', function (event) {
+    event.preventDefault();
+    const message = textarea.value.trim();
+    if (!message) return setStatus('Scrivi prima un messaggio.', 'is-error');
+    textarea.value = '';
+    sendMessage(message);
+  });
+
+  document.getElementById('quick-prompts').addEventListener('click', function (event) {
+    const button = event.target.closest('[data-message]');
+    if (!button) return;
+    textarea.value = '';
+    sendMessage(button.dataset.message);
+  });
+
+  clearButton.addEventListener('click', function () {
+    resultCard.classList.add('is-hidden');
+    setStatus('Scheda risultato nascosta.', 'is-success');
+  });
+
+  if (previewData.preview && previewData.preview.ai_response) {
+    updateResultCard(previewData.preview);
+  }
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,352 @@
+{% extends "base.html" %}
+{% block app_subtitle %}profilo, preferenze e posizione{% endblock %}
+{% block content %}
+{% set location_state = 'attiva' if data.profile.latitude and data.profile.longitude else ('parziale' if data.profile.location_label else 'assente') %}
+<div class="screen preferences-screen settings-v2">
+  <section class="wire-hero hero-surface preferences-hero settings-hero-v2">
+    <div class="wire-hero-badge">IMPOSTAZIONI</div>
+    <div class="preferences-hero-row settings-hero-row-v2">
+      <div class="settings-hero-copy">
+        <h1 class="wire-hero-title">Il tuo profilo, ordinato e facile da aggiornare</h1>
+        <p class="wire-copy">Aggiorna preferenze, tempo disponibile e posizione per ricevere suggerimenti più utili, leggibili e comodi da gestire da smartphone.</p>
+        <div class="settings-hero-pill-row">
+          <span class="soft-pill settings-soft-pill">suggerimenti più vicini</span>
+          <span class="soft-pill settings-soft-pill">coach più preciso</span>
+          <span class="soft-pill settings-soft-pill">esperienza più personale</span>
+        </div>
+      </div>
+      <div class="settings-hero-side">
+        <div class="preferences-score-card settings-score-card">
+          <span>profilo attivo</span>
+          <strong>{{ data.profile.goal|goal_label if data.profile.goal else 'Movimento' }}</strong>
+          <small>{{ data.profile.available_time or 30 }} min disponibili · {{ location_state }}</small>
+        </div>
+        <div class="settings-mascot-wrap">{% set mascot_size = 'sm' %}{% set mascot_mode = 'soft' %}{% include "_movi_mascot.html" %}</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="preferences-overview-grid settings-overview-grid">
+    <article class="preference-summary-card settings-summary-card">
+      <span class="summary-icon">⚡</span>
+      <div>
+        <small>Energia</small>
+        <strong>{{ data.profile.energy_level|energy_label if data.profile.energy_level else 'Media' }}</strong>
+      </div>
+    </article>
+    <article class="preference-summary-card settings-summary-card">
+      <span class="summary-icon">◎</span>
+      <div>
+        <small>Obiettivo</small>
+        <strong>{{ data.profile.goal|goal_label if data.profile.goal else 'Movimento' }}</strong>
+      </div>
+    </article>
+    <article class="preference-summary-card settings-summary-card">
+      <span class="summary-icon">⌖</span>
+      <div>
+        <small>Posizione</small>
+        <strong>{% if data.profile.location_label %}{{ data.profile.location_label }}{% elif data.profile.latitude and data.profile.longitude %}Posizione attiva{% else %}Da configurare{% endif %}</strong>
+      </div>
+    </article>
+  </section>
+
+  <section class="stack-card settings-quick-links-card">
+    <div class="section-heading preferences-heading">
+      <div>
+        <div class="eyebrow">SCORCIATOIE</div>
+        <h2>Completa il profilo</h2>
+        <p>Da qui puoi rifinire il personaggio, aprire Scopri e salvare il profilo senza passaggi inutili.</p>
+      </div>
+      <span class="status-chip">mobile first</span>
+    </div>
+    <div class="settings-quick-links-grid">
+      <a class="settings-quick-link" href="{{ url_for('avatar', user_id=active_user_id) }}">
+        <strong>Apri avatar maker</strong>
+        <span>Personalizza il personaggio e rendi il profilo più riconoscibile.</span>
+      </a>
+      <a class="settings-quick-link" href="{{ url_for('discover', user_id=active_user_id) }}">
+        <strong>Vai su Scopri</strong>
+        <span>Controlla subito attività e centri disponibili vicino a te.</span>
+      </a>
+    </div>
+  </section>
+
+  <form method="post" action="{{ url_for('settings_submit') }}" class="preferences-form settings-form-v2" id="settings-form">
+    <input type="hidden" name="user_id" value="{{ active_user_id }}">
+    <input type="hidden" name="latitude" value="{{ data.profile.latitude or '' }}">
+    <input type="hidden" name="longitude" value="{{ data.profile.longitude or '' }}">
+
+    <section class="stack-card preferences-section-card settings-section-highlight">
+      <div class="section-heading preferences-heading">
+        <div>
+          <div class="eyebrow">IDENTITÀ</div>
+          <h2>Dati personali</h2>
+          <p>Un profilo completo aiuta l’app a proporti attività più coerenti con la tua giornata e con il tuo livello di energia.</p>
+        </div>
+        <span class="status-chip">modificabile</span>
+      </div>
+
+      <div class="field-grid settings-field-grid">
+        <label class="field-card settings-field-card"><span class="field-label">Nome</span><input class="field-input" type="text" name="name" value="{{ data.profile.name or '' }}" placeholder="Il tuo nome"></label>
+        <label class="field-card settings-field-card"><span class="field-label">Età</span><input class="field-input" type="number" name="age" min="14" max="99" value="{{ data.profile.age or 30 }}"></label>
+      </div>
+
+      <label class="field-card field-card-full settings-field-card">
+        <span class="field-label">Mood attuale</span>
+        <input class="field-input" type="text" name="mood" value="{{ data.profile.mood or '' }}" placeholder="Es. motivata, scarico, voglia di leggerezza">
+        <small class="field-help">Una nota semplice che aiuta il coach a rispondere in modo più vicino al tuo momento.</small>
+      </label>
+    </section>
+
+    <section class="stack-card preferences-section-card">
+      <div class="section-heading preferences-heading">
+        <div>
+          <div class="eyebrow">BENESSERE</div>
+          <h2>Stato e obiettivo</h2>
+          <p>Questi dati rendono i suggerimenti più pertinenti: meno rumore, più attività coerenti con energia, stress e obiettivo.</p>
+        </div>
+      </div>
+
+      <div class="field-grid field-grid-tight settings-field-grid">
+        <label class="field-card settings-field-card"><span class="field-label">Energia percepita</span><select class="field-select" name="energy_level">{% for item in data.options.energy_levels %}<option value="{{ item }}" {% if data.profile.energy_level == item %}selected{% endif %}>{{ item|energy_label }}</option>{% endfor %}</select></label>
+        <label class="field-card settings-field-card"><span class="field-label">Livello di stress</span><select class="field-select" name="stress_level">{% for item in data.options.stress_levels %}<option value="{{ item }}" {% if data.profile.stress_level == item %}selected{% endif %}>{{ item|energy_label }}</option>{% endfor %}</select></label>
+      </div>
+
+      <div class="field-grid field-grid-tight settings-field-grid">
+        <label class="field-card settings-field-card"><span class="field-label">Obiettivo principale</span><select class="field-select" name="goal">{% for item in data.options.goals %}<option value="{{ item }}" {% if data.profile.goal == item %}selected{% endif %}>{{ item|goal_label }}</option>{% endfor %}</select></label>
+        <label class="field-card settings-field-card"><span class="field-label">Livello fitness</span><input class="field-input" type="text" name="fitness_level" value="{{ data.profile.fitness_level or 'medium' }}" placeholder="base, medio, avanzato"></label>
+      </div>
+    </section>
+
+    <section class="stack-card preferences-section-card preferences-location-card settings-location-card-v2">
+      <div class="section-heading preferences-heading">
+        <div>
+          <div class="eyebrow">ROUTINE</div>
+          <h2>Tempo, luogo e socialità</h2>
+          <p>Imposta disponibilità, zona e stile di allenamento per trovare proposte davvero pratiche da prenotare in pochi tocchi.</p>
+        </div>
+        <button type="button" class="ghost-btn ghost-btn-strong settings-location-btn" id="use-browser-location">Trova posizione</button>
+      </div>
+
+      <div class="settings-quick-banner preferences-location-banner settings-location-banner-v2">
+        <div>
+          <div class="title">Posizione per Scopri e Coach</div>
+          <div class="sub">Usa il GPS oppure scrivi una via o una zona di riferimento. Movitae userà questa informazione per mostrarti attività più vicine e centri più comodi.</div>
+        </div>
+        <div class="settings-location-indicator{% if data.profile.latitude and data.profile.longitude %} is-ready{% endif %}">
+          {{ location_state }}
+        </div>
+      </div>
+
+      <div class="location-preview-card settings-location-preview" id="location-preview-card">
+        <small>Posizione attuale</small>
+        <strong id="location-preview-text">{{ data.profile.location_label or 'Nessuna via o zona impostata' }}</strong>
+      </div>
+
+      <div class="field-grid settings-field-grid">
+        <label class="field-card settings-field-card"><span class="field-label">Tempo disponibile</span><input class="field-input" type="number" name="available_time" min="5" max="180" value="{{ data.profile.available_time or 30 }}"><small class="field-help">Minuti per sessione</small></label>
+        <label class="field-card settings-field-card"><span class="field-label">Momento preferito</span><select class="field-select" name="preferred_time">{% for item in data.options.preferred_times %}<option value="{{ item }}" {% if data.profile.preferred_time == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+      </div>
+
+      <div class="field-grid field-grid-tight settings-field-grid">
+        <label class="field-card settings-field-card"><span class="field-label">Luogo preferito</span><select class="field-select" name="location_type">{% for item in data.options.location_types %}<option value="{{ item }}" {% if data.profile.location_type == item %}selected{% endif %}>{{ item|location_label }}</option>{% endfor %}</select></label>
+        <label class="field-card settings-field-card"><span class="field-label">Socialità</span><select class="field-select" name="social_preference">{% for item in data.options.social_preferences %}<option value="{{ item }}" {% if data.profile.social_preference == item %}selected{% endif %}>{{ item }}</option>{% endfor %}</select></label>
+      </div>
+
+      <label class="field-card field-card-full settings-field-card">
+        <span class="field-label">Via o zona di riferimento</span>
+        <input class="field-input" type="text" name="location_label" value="{{ data.profile.location_label or '' }}" placeholder="Es. Via Cola di Rienzo, Roma">
+        <small class="field-help">Puoi scrivere una via o usare il pulsante “Trova posizione”. La posizione precisa resta un aiuto tecnico, non un dato da compilare a mano.</small>
+      </label>
+
+      <label class="field-card switch-card field-card-full preferences-switch-card settings-switch-card">
+        <div>
+          <div class="title switch-title">Preferisco attività indoor</div>
+          <div class="sub">Attiva questa opzione se vuoi dare priorità a palestre, studi e spazi al chiuso nelle proposte mostrate da Movitae.</div>
+        </div>
+        <span class="switch-toggle"><input type="checkbox" name="indoor_preference" value="1" {% if data.profile.indoor_preference %}checked{% endif %}></span>
+      </label>
+    </section>
+
+    <section class="stack-card preferences-section-card">
+      <div class="section-heading preferences-heading">
+        <div>
+          <div class="eyebrow">COACH</div>
+          <h2>Preferenze di allenamento</h2>
+          <p>Definisci intensità, durata e categoria preferita per ricevere suggerimenti più chiari e meno dispersivi.</p>
+        </div>
+        <div class="preferences-heading-side"><span class="status-chip">consigli personalizzati</span><div class="settings-coach-mascot">{% set mascot_size = 'xs' %}{% set mascot_mode = 'minimal' %}{% include "_movi_mascot.html" %}</div></div>
+      </div>
+
+      <div class="field-grid settings-field-grid">
+        <label class="field-card settings-field-card"><span class="field-label">Intensità preferita</span><select class="field-select" name="preferred_intensity">{% for item in data.options.energy_levels %}<option value="{{ item }}" {% if data.preferences.preferred_intensity == item %}selected{% endif %}>{{ item|energy_label }}</option>{% endfor %}</select></label>
+        <label class="field-card settings-field-card"><span class="field-label">Durata ideale</span><input class="field-input" type="number" name="preferred_duration" min="5" max="180" value="{{ data.preferences.preferred_duration or data.profile.available_time or 30 }}"><small class="field-help">Minuti consigliati</small></label>
+      </div>
+
+      <label class="field-card field-card-full settings-field-card">
+        <span class="field-label">Categoria preferita</span>
+        <select class="field-select" name="preferred_activity_type">{% for item in data.options.goals %}<option value="{{ item }}" {% if data.preferences.preferred_activity_type == item %}selected{% endif %}>{{ item|goal_label }}</option>{% endfor %}</select>
+      </label>
+    </section>
+
+    <div id="settings-status" class="discover-map-status settings-status-box" aria-live="polite"></div>
+
+    <div class="settings-submit-row preferences-submit-row settings-submit-row-v2">
+      <button class="primary-btn settings-submit-btn" type="submit">Salva il profilo</button>
+      <a class="ghost-btn" href="{{ url_for('discover', user_id=active_user_id) }}">Apri Scopri</a>
+    </div>
+  </form>
+</div>
+
+<script>
+(function () {
+  const form = document.getElementById('settings-form');
+  const statusBox = document.getElementById('settings-status');
+  const locationButton = document.getElementById('use-browser-location');
+  const locationIndicator = document.querySelector('.settings-location-indicator');
+  const locationField = form ? form.querySelector('[name="location_label"]') : null;
+  const latField = form ? form.querySelector('[name="latitude"]') : null;
+  const lngField = form ? form.querySelector('[name="longitude"]') : null;
+  const previewText = document.getElementById('location-preview-text');
+  if (!form || !statusBox || !locationField || !latField || !lngField) return;
+
+  const userId = Number(form.querySelector('input[name="user_id"]').value);
+  let locationDirty = false;
+
+  function setStatus(message, kind) {
+    statusBox.textContent = message;
+    statusBox.classList.remove('is-error', 'is-success', 'is-loading');
+    if (kind) statusBox.classList.add(kind);
+  }
+
+  function updatePreview() {
+    if (previewText) previewText.textContent = locationField.value.trim() || 'Nessuna via o zona impostata';
+  }
+
+  function syncLocationIndicator() {
+    if (!locationIndicator) return;
+    const ready = String(latField.value).trim() !== '' && String(lngField.value).trim() !== '';
+    locationIndicator.textContent = ready ? 'attiva' : (locationField.value.trim() ? 'parziale' : 'assente');
+    locationIndicator.classList.toggle('is-ready', ready);
+    updatePreview();
+  }
+
+  async function reverseGeocode(lat, lng) {
+    const response = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng));
+    if (!response.ok) throw new Error('Impossibile leggere l’indirizzo della posizione');
+    const payload = await response.json();
+    return payload.display_name || '';
+  }
+
+  async function geocodeAddress(query) {
+    const response = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(query));
+    if (!response.ok) throw new Error('Impossibile trovare la posizione indicata');
+    const payload = await response.json();
+    if (!Array.isArray(payload) || !payload.length) throw new Error('Nessuna posizione trovata per la via indicata');
+    return payload[0];
+  }
+
+  async function refreshFromApi() {
+    try {
+      const response = await fetch('/api/user/settings?user_id=' + encodeURIComponent(userId));
+      const payload = await response.json();
+      if (!response.ok || payload.error) throw new Error(payload.error || 'Impossibile caricare le preferenze utente');
+      const profile = payload.profile || {};
+      const preferences = payload.preferences || {};
+      Object.entries(profile).forEach(([key, value]) => {
+        const field = form.querySelector('[name="' + key + '"]');
+        if (!field || value === null || value === undefined) return;
+        if (field.type === 'checkbox') field.checked = Boolean(value);
+        else field.value = value;
+      });
+      Object.entries(preferences).forEach(([key, value]) => {
+        const field = form.querySelector('[name="' + key + '"]');
+        if (field && value !== null && value !== undefined) field.value = value;
+      });
+      locationDirty = false;
+      syncLocationIndicator();
+      setStatus('Preferenze sincronizzate.', 'is-success');
+    } catch (error) {
+      setStatus(error.message || 'Errore caricamento preferenze.', 'is-error');
+    }
+  }
+
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const payload = {};
+    new FormData(form).forEach((value, key) => { payload[key] = value; });
+    if (!payload.indoor_preference) payload.indoor_preference = '0';
+
+    if (locationField.value.trim() && (locationDirty || !payload.latitude || !payload.longitude)) {
+      setStatus('Verifica indirizzo in corso…', 'is-loading');
+      try {
+        const match = await geocodeAddress(locationField.value.trim());
+        payload.latitude = String(match.lat);
+        payload.longitude = String(match.lon);
+        payload.location_label = match.display_name || locationField.value.trim();
+        latField.value = payload.latitude;
+        lngField.value = payload.longitude;
+        locationField.value = payload.location_label;
+        locationDirty = false;
+        syncLocationIndicator();
+      } catch (error) {
+        setStatus(error.message || 'Impossibile verificare la via indicata.', 'is-error');
+        return;
+      }
+    }
+
+    setStatus('Salvataggio preferenze in corso…', 'is-loading');
+    try {
+      const response = await fetch('/api/user/settings', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const result = await response.json();
+      if (!response.ok || result.ok === false) throw new Error(result.message || result.error || 'Salvataggio non riuscito');
+      syncLocationIndicator();
+      setStatus(result.message || 'Preferenze salvate.', 'is-success');
+      history.replaceState({}, '', '/settings?user_id=' + encodeURIComponent(userId));
+    } catch (error) {
+      setStatus(error.message || 'Errore salvataggio preferenze.', 'is-error');
+    }
+  });
+
+  locationField.addEventListener('input', function () {
+    locationDirty = true;
+    if (!this.value.trim()) {
+      latField.value = '';
+      lngField.value = '';
+    }
+    syncLocationIndicator();
+  });
+
+  if (locationButton) {
+    locationButton.addEventListener('click', function () {
+      if (!navigator.geolocation) {
+        setStatus('Il browser non supporta la geolocalizzazione.', 'is-error');
+        return;
+      }
+      setStatus('Recupero posizione in corso…', 'is-loading');
+      navigator.geolocation.getCurrentPosition(async function (position) {
+        latField.value = position.coords.latitude.toFixed(6);
+        lngField.value = position.coords.longitude.toFixed(6);
+        try {
+          const label = await reverseGeocode(latField.value, lngField.value);
+          if (label) locationField.value = label;
+        } catch (error) {
+          if (!locationField.value.trim()) locationField.value = 'Posizione trovata';
+        }
+        locationDirty = false;
+        syncLocationIndicator();
+        setStatus('Posizione aggiornata. Salva per usare i suggerimenti vicini a te.', 'is-success');
+      }, function () {
+        setStatus('Impossibile leggere la posizione dal browser.', 'is-error');
+      });
+    });
+  }
+
+  refreshFromApi();
+})();
+</script>
+{% endblock %}

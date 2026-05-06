@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <defs><linearGradient id="sky" x1="0" x2="1"><stop offset="0%" stop-color="#83b7ff"/><stop offset="100%" stop-color="#dce8ff"/></linearGradient></defs>
+  <rect width="600" height="320" rx="28" fill="url(#sky)"/>
+  <rect y="200" width="600" height="120" fill="#e7efe0"/>
+  <rect y="240" width="600" height="80" fill="#d7e5d0"/>
+  <path d="M0 226C110 180 166 192 255 226S437 270 600 216v104H0z" fill="#c9ddbe"/>
+  <circle cx="115" cy="84" r="18" fill="#ffd55c"/>
+  <path d="M182 172c28-35 74-39 110-20 30 16 45 44 72 52 28 8 64-4 88-28" stroke="#ffffff" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <circle cx="300" cy="150" r="20" fill="#c90d12"/>
+  <path d="M299 170l-26 44m26-24l32 28m-25-44l24-24" stroke="#c90d12" stroke-width="18" stroke-linecap="round"/>
+  <rect x="26" y="24" width="142" height="38" rx="19" fill="rgba(0,0,0,.35)"/><text x="97" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#fff">Move Outdoor</text>
+</svg>

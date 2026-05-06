@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <rect width="600" height="320" rx="28" fill="#dce4e7"/>
+  <g stroke="#f7f8f8" stroke-width="8" opacity=".8">
+    <path d="M0 86h600M0 154h600M0 226h600"/>
+    <path d="M90 0v320M182 0v320M296 0v320M412 0v320M520 0v320"/>
+  </g>
+  <path d="M360 76c32 0 58 26 58 58 0 47-58 110-58 110S302 181 302 134c0-32 26-58 58-58z" fill="#c90d12"/>
+  <circle cx="360" cy="134" r="22" fill="#fff"/>
+  <rect x="68" y="216" width="188" height="76" rx="18" fill="rgba(255,255,255,.86)"/>
+  <text x="92" y="246" font-size="14" font-family="Arial" font-weight="700" fill="#444">Studio Zen</text>
+  <text x="92" y="268" font-size="12" font-family="Arial" fill="#666">Via Monte Napoleone · 12 min</text>
+</svg>

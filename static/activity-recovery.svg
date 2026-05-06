@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#f2d5cb"/><stop offset="100%" stop-color="#fff6f3"/></linearGradient></defs>
+  <rect width="600" height="320" rx="28" fill="url(#g)"/>
+  <rect x="78" y="72" width="444" height="196" rx="24" fill="#fff"/>
+  <path d="M156 204c26-34 82-62 136-62 56 0 104 28 144 62" stroke="#e2c2b9" stroke-width="18" stroke-linecap="round" fill="none"/>
+  <circle cx="302" cy="122" r="20" fill="#c90d12"/>
+  <path d="M302 146v48m-26-26l26-18 26 18" stroke="#c90d12" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="454" cy="104" r="26" fill="#e8f4ea"/><path d="M454 88v32m-16-16h32" stroke="#70a974" stroke-width="6" stroke-linecap="round"/>
+  <rect x="30" y="24" width="146" height="38" rx="19" fill="rgba(255,255,255,.66)"/><text x="103" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#9f5345">Recovery Flow</text>
+</svg>

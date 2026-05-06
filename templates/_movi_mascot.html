@@ -1,0 +1,49 @@
+{% set mascot_size = mascot_size or 'md' %}
+{% set mascot_mode = mascot_mode or 'default' %}
+{% set mascot_class = mascot_class or '' %}
+{% set mascot_state = mascot_state or 'idle' %}
+{% set mascot_behavior = mascot_behavior or 'ambient' %}
+{% set mascot_id = mascot_id or '' %}
+<div
+  class="movi-mascot-scene movi-mascot-scene--{{ mascot_size }} movi-mascot-scene--{{ mascot_mode }} {{ mascot_class }}"
+  {% if mascot_id %}id="{{ mascot_id }}"{% endif %}
+  data-movi-mascot
+  data-mascot-state="{{ mascot_state }}"
+  data-mascot-behavior="{{ mascot_behavior }}"
+  tabindex="0"
+  role="img"
+  aria-label="Movi, la mascotte di Movitae">
+  <span class="movi-orb movi-orb-pink"></span>
+  <span class="movi-orb movi-orb-mint"></span>
+  <span class="movi-orb movi-orb-blue"></span>
+
+  <div class="movi-mascot-stage">
+    <div class="movi-shadow"></div>
+
+    <button class="movi-mascot-shell" type="button" aria-label="Interagisci con Movi">
+      <span class="movi-ear movi-ear-left"></span>
+      <span class="movi-ear movi-ear-right"></span>
+
+      <span class="movi-arm movi-arm-left"></span>
+      <span class="movi-arm movi-arm-right"></span>
+
+      <span class="movi-body">
+        <span class="movi-body-sheen"></span>
+        <span class="movi-visor-wrap">
+          <span class="movi-visor">
+            <span class="movi-visor-glow"></span>
+            <span class="movi-face">
+              <span class="movi-eye movi-eye-left"><span class="movi-eye-core"></span></span>
+              <span class="movi-eye movi-eye-right"><span class="movi-eye-core"></span></span>
+              <span class="movi-mouth"><span class="movi-mouth-core"></span></span>
+            </span>
+          </span>
+        </span>
+      </span>
+    </button>
+  </div>
+
+  {% if mascot_label %}
+  <div class="movi-mascot-caption">{{ mascot_label }}</div>
+  {% endif %}
+</div>

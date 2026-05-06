@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Movitae</title>
+  <link rel="icon" href="{{ url_for('static', filename='movitae-logo.jpg') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='movitae-logo.jpg') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='app.css') }}">
+</head>
+<body class="page-{{ page or 'app' }}{% if public_page %} page-public{% endif %}">
+  <div class="app-shell">
+    <div class="device-frame{% if public_page %} public-frame{% endif %}">
+            <main class="app-viewport{% if public_page %} public-viewport{% endif %}">
+        <header class="app-header{% if public_page %} public-header{% endif %}">
+          {% if show_top_actions is not defined or show_top_actions %}
+          <div class="app-header-top">
+            <a class="back-link {% if page == 'dashboard' %}is-hidden{% endif %}" href="{{ request.referrer or url_for('dashboard', user_id=active_user_id or 1) }}" aria-label="Torna indietro">‹</a>
+            <div class="status-time" id="device-time" aria-live="polite">--:--</div>
+            <a class="settings-icon" href="{{ url_for('settings', user_id=active_user_id or 1) }}" title="Profilo e preferenze" aria-label="Apri profilo e preferenze">⚙</a>
+          </div>
+          {% endif %}
+          <div class="brand-row{% if public_page %} brand-row-public{% endif %}">
+            <div class="brand-logo-card" aria-label="Movitae">
+              <img src="{{ url_for('static', filename='movitae-logo.jpg') }}" alt="Logo Movitae">
+            </div>
+            <div class="brand-copy">
+              <div class="brand-kicker">Movitae</div>
+              <div class="brand-title">{% block app_title %}{% if public_page %}Movitae{% else %}{{ active_user.name.split()[0] if active_user and active_user.name else 'Ciao' }}{% endif %}{% endblock %}</div>
+              <div class="brand-subtitle">{% block app_subtitle %}lezioni, benessere e coach in un’unica esperienza{% endblock %}</div>
+            </div>
+            {% if active_user and not public_page %}
+            <a class="header-avatar-link" href="{{ url_for('avatar', user_id=active_user_id or 1) }}" aria-label="Apri personalizzazione avatar">
+              {% set avatar = {'style': active_user.avatar_style or 'spark', 'color': active_user.avatar_color or 'ruby', 'accessory': active_user.avatar_accessory or 'bolt', 'skin_tone': active_user.avatar_skin_tone or 'medium_golden', 'hair_style': active_user.avatar_hair_style or 'curly', 'hair_color': active_user.avatar_hair_color or 'dark_brown', 'eye_style': active_user.avatar_eye_style or 'soft', 'eyewear': active_user.avatar_eyewear or 'none', 'background': active_user.avatar_background or 'sunrise'} %}
+              {% set preview_size = 'sm' %}
+              {% set preview_id = 'header-avatar' %}
+              {% include "_avatar_builder.html" %}
+            </a>
+            {% endif %}
+          </div>
+          {% if active_user_id and (show_profile_switch is not defined or show_profile_switch) %}
+          <div class="profile-switch profile-switch-demo">
+            <form method="get" class="profile-switch-form">
+              {% if request.endpoint == 'discover' %}
+              <input type="hidden" name="goal" value="{{ request.args.get('goal', '') }}">
+              <input type="hidden" name="q" value="{{ request.args.get('q', '') }}">
+              {% endif %}
+              {% if request.endpoint == 'business' and request.args.get('gym_id') %}
+              <input type="hidden" name="gym_id" value="{{ request.args.get('gym_id') }}">
+              {% endif %}
+              <select class="user-select" name="user_id" onchange="this.form.submit()" aria-label="Cambia profilo">
+                {% for profile in demo_profiles %}
+                  <option value="{{ profile.id }}" {% if profile.id == active_user_id %}selected{% endif %}>{{ profile.name.split()[0] if profile.name else ('Profilo ' ~ profile.id) }}</option>
+                {% endfor %}
+              </select>
+            </form>
+            <a class="demo-business-link" href="{{ url_for('business', user_id=active_user_id or 1) }}" aria-label="Apri area palestre">Area partner</a>
+          </div>
+          {% endif %}
+        </header>
+
+        {% if banner and banner.text %}
+          <div class="banner {{ banner.kind }}">{{ banner.text }}</div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+
+        {% if active_user_id and (show_nav is not defined or show_nav) %}
+        <nav class="floating-nav" aria-label="Navigazione principale">
+          <a class="floating-link {% if page == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard', user_id=active_user_id) }}">
+            <span class="floating-icon">⌂</span>
+            <span>Home</span>
+          </a>
+          <a class="floating-link {% if page == 'discover' %}active{% endif %}" href="{{ url_for('discover', user_id=active_user_id) }}">
+            <span class="floating-icon">⌕</span>
+            <span>Scopri</span>
+          </a>
+          <a class="floating-link floating-link-main {% if page == 'assistant' %}active{% endif %}" href="{{ url_for('assistant_view', user_id=active_user_id) }}" aria-label="Coach Movi">
+            <span class="floating-main-icon logo-main"><img src="{{ url_for('static', filename='movitae-logo.jpg') }}" alt="Movitae"></span>
+          </a>
+          <a class="floating-link {% if page == 'bookings' %}active{% endif %}" href="{{ url_for('bookings_view', user_id=active_user_id) }}">
+            <span class="floating-icon">◷</span>
+            <span>Lezioni</span>
+          </a>
+          <a class="floating-link {% if page == 'rewards' %}active{% endif %}" href="{{ url_for('rewards', user_id=active_user_id) }}">
+            <span class="floating-icon">◎</span>
+            <span>Premi</span>
+          </a>
+        </nav>
+        {% endif %}
+
+        {% if show_mod_menu is not defined or show_mod_menu %}
+        <button class="mod-fab" type="button" id="mod-menu-toggle" aria-controls="mod-menu-panel" aria-expanded="false">MOD</button>
+        <div class="mod-menu-overlay" id="mod-menu-overlay" hidden></div>
+        <aside class="mod-menu-panel" id="mod-menu-panel" aria-hidden="true">
+          <div class="mod-menu-header">
+            <div>
+              <div class="eyebrow">SVILUPPO</div>
+              <h2>MOD menu</h2>
+              <p>Scorciatoie rapide per navigare tutta l'app e testare flow, auth ed endpoint.</p>
+            </div>
+            <button class="mod-menu-close" type="button" id="mod-menu-close" aria-label="Chiudi MOD menu">×</button>
+          </div>
+
+          <div class="mod-dev-login-card">
+            <div class="mod-dev-login-copy">
+              <small>Login sviluppo</small>
+              <strong>USER {{ mod_menu.credentials.username }} · PASSWORD {{ mod_menu.credentials.password }}</strong>
+              <span>Apri login utente e usa le credenziali demo immediate.</span>
+            </div>
+            <a class="ghost-btn ghost-btn-strong mod-menu-top-link" href="{{ url_for('auth_user_page', user_id=active_user_id or 1, mode='login') }}">Apri login</a>
+          </div>
+
+          <div class="mod-menu-scroll">
+            <section class="mod-menu-section">
+              <div class="mod-menu-section-title">Profili demo</div>
+              <div class="mod-chip-grid">
+                {% for profile in mod_menu.profiles %}
+                <a class="mod-chip {% if profile.selected %}active{% endif %}" href="{{ profile.href }}">{{ profile.label }}</a>
+                {% endfor %}
+                <a class="mod-chip" href="{{ mod_menu.business_href }}">Partner</a>
+              </div>
+            </section>
+
+            {% for section in mod_menu.sections %}
+            <section class="mod-menu-section">
+              <div class="mod-menu-section-title">{{ section["title"] }}</div>
+              <div class="mod-link-grid compact">
+                {% for item in section["items"] %}
+                <a class="mod-link-card" href="{{ item.href }}">
+                  <strong>{{ item.label }}</strong>
+                  <span>{{ item.hint }}</span>
+                </a>
+                {% endfor %}
+              </div>
+            </section>
+            {% endfor %}
+
+            <section class="mod-menu-section">
+              <div class="mod-menu-section-title">Strumenti extra</div>
+              <div class="mod-link-grid compact">
+                <a class="mod-link-card" href="{{ mod_menu.console_href }}">
+                  <strong>Console completa</strong>
+                  <span>Vista estesa del menu sviluppatore</span>
+                </a>
+                <a class="mod-link-card" href="{{ url_for('setup', user_id=active_user_id or 1) }}">
+                  <strong>Chiavi & integrazioni</strong>
+                  <span>Setup AI, mappe e pagamenti</span>
+                </a>
+              </div>
+            </section>
+          </div>
+        </aside>
+        {% endif %}
+      </main>
+    </div>
+  </div>
+<script>
+(function () {
+  const timeNode = document.getElementById('device-time');
+  if (timeNode) {
+    const renderTime = function () {
+      const now = new Date();
+      timeNode.textContent = now.toLocaleTimeString('it-IT', { hour: '2-digit', minute: '2-digit' });
+    };
+    renderTime();
+    window.setInterval(renderTime, 30000);
+  }
+
+  const toggle = document.getElementById('mod-menu-toggle');
+  const panel = document.getElementById('mod-menu-panel');
+  const overlay = document.getElementById('mod-menu-overlay');
+  const closeBtn = document.getElementById('mod-menu-close');
+  if (toggle && panel && overlay) {
+    const openMenu = function () {
+      overlay.hidden = false;
+      panel.classList.add('is-open');
+      document.body.classList.add('mod-menu-open');
+      toggle.setAttribute('aria-expanded', 'true');
+      panel.setAttribute('aria-hidden', 'false');
+    };
+
+    const closeMenu = function () {
+      panel.classList.remove('is-open');
+      document.body.classList.remove('mod-menu-open');
+      toggle.setAttribute('aria-expanded', 'false');
+      panel.setAttribute('aria-hidden', 'true');
+      window.setTimeout(function () {
+        if (!panel.classList.contains('is-open')) overlay.hidden = true;
+      }, 180);
+    };
+
+    toggle.addEventListener('click', function () {
+      if (panel.classList.contains('is-open')) closeMenu();
+      else openMenu();
+    });
+    overlay.addEventListener('click', closeMenu);
+    if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+    document.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && panel.classList.contains('is-open')) closeMenu();
+    });
+  }
+
+  function createMascotController(root) {
+    if (!root || root.__moviController) return root && root.__moviController;
+
+    const stateClasses = ['is-thinking', 'is-listening', 'is-reply', 'is-tap', 'is-wink', 'is-idle-blink', 'is-bounce'];
+    const lookClasses = ['is-looking-left', 'is-looking-right', 'is-looking-up', 'is-looking-down'];
+    let state = root.dataset.mascotState || 'idle';
+    let lookTimer = null;
+    let blinkTimer = null;
+    let clearStateTimer = null;
+    let replyTimer = null;
+
+    function clearLooks() {
+      lookClasses.forEach(function (cls) { root.classList.remove(cls); });
+    }
+
+    function clearStateFlags() {
+      stateClasses.forEach(function (cls) { root.classList.remove(cls); });
+    }
+
+    function syncState() {
+      clearStateFlags();
+      if (state === 'thinking') root.classList.add('is-thinking');
+      if (state === 'listening') root.classList.add('is-listening');
+      if (state === 'reply') root.classList.add('is-reply');
+      root.dataset.mascotState = state;
+    }
+
+    function setState(next, duration) {
+      state = next || 'idle';
+      syncState();
+      if (clearStateTimer) window.clearTimeout(clearStateTimer);
+      if (duration) {
+        clearStateTimer = window.setTimeout(function () {
+          state = 'idle';
+          syncState();
+        }, duration);
+      }
+    }
+
+    function lookAtPoint(x, y) {
+      if (typeof x !== 'number' || typeof y !== 'number') return;
+      const rect = root.getBoundingClientRect();
+      const centerX = rect.left + rect.width / 2;
+      const centerY = rect.top + rect.height / 2;
+      const dx = x - centerX;
+      const dy = y - centerY;
+      root.style.setProperty('--movi-rot-y', Math.max(-12, Math.min(12, dx / 18)) + 'deg');
+      root.style.setProperty('--movi-rot-x', Math.max(-10, Math.min(10, -dy / 24)) + 'deg');
+      root.style.setProperty('--movi-tilt', Math.max(-7, Math.min(7, dx / 42)) + 'deg');
+
+      clearLooks();
+      if (Math.abs(dx) > 16) root.classList.add(dx < 0 ? 'is-looking-left' : 'is-looking-right');
+      if (Math.abs(dy) > 12) root.classList.add(dy < 0 ? 'is-looking-up' : 'is-looking-down');
+
+      if (lookTimer) window.clearTimeout(lookTimer);
+      lookTimer = window.setTimeout(function () {
+        root.style.setProperty('--movi-rot-y', '0deg');
+        root.style.setProperty('--movi-rot-x', '0deg');
+        root.style.setProperty('--movi-tilt', '0deg');
+        clearLooks();
+      }, 900);
+    }
+
+    function blink() {
+      root.classList.add('is-idle-blink');
+      window.setTimeout(function () {
+        root.classList.remove('is-idle-blink');
+      }, 170);
+    }
+
+    function scheduleBlink() {
+      if (blinkTimer) window.clearTimeout(blinkTimer);
+      blinkTimer = window.setTimeout(function tick() {
+        if (state === 'idle' || state === 'listening') blink();
+        blinkTimer = window.setTimeout(tick, 2200 + Math.random() * 2600);
+      }, 1800 + Math.random() * 1600);
+    }
+
+    function reactToTap(pointerX, pointerY) {
+      lookAtPoint(pointerX, pointerY);
+      root.classList.add('is-tap');
+      root.classList.add('is-wink');
+      root.classList.add('is-bounce');
+      window.setTimeout(function () { root.classList.remove('is-wink'); }, 320);
+      window.setTimeout(function () { root.classList.remove('is-tap'); }, 520);
+      window.setTimeout(function () { root.classList.remove('is-bounce'); }, 820);
+    }
+
+    const shell = root.querySelector('.movi-mascot-shell');
+    if (shell) {
+      shell.addEventListener('pointermove', function (event) {
+        lookAtPoint(event.clientX, event.clientY);
+      });
+      shell.addEventListener('pointerdown', function (event) {
+        reactToTap(event.clientX, event.clientY);
+      });
+      shell.addEventListener('focus', function () {
+        setState('listening');
+      });
+      shell.addEventListener('blur', function () {
+        setState('idle');
+      });
+    }
+
+    if (root.dataset.mascotBehavior === 'assistant') {
+      const chatInput = document.getElementById('assistant-message');
+      const chatForm = document.getElementById('assistant-form');
+      const chatThread = document.getElementById('chat-thread');
+
+      if (chatInput) {
+        const watchInput = function () {
+          const rect = chatInput.getBoundingClientRect();
+          lookAtPoint(rect.left + rect.width * 0.62, rect.top + rect.height * 0.45);
+          setState(chatInput.value.trim() ? 'listening' : 'idle');
+        };
+        ['input', 'focus', 'click', 'keyup'].forEach(function (eventName) {
+          chatInput.addEventListener(eventName, watchInput);
+        });
+        chatInput.addEventListener('blur', function () {
+          window.setTimeout(function () {
+            if (state !== 'reply' && state !== 'thinking') setState('idle');
+          }, 120);
+        });
+      }
+
+      if (chatForm) {
+        chatForm.addEventListener('submit', function () {
+          setState('thinking');
+        });
+      }
+
+      document.addEventListener('movi:thinking', function () {
+        setState('thinking');
+      });
+
+      document.addEventListener('movi:reply', function () {
+        setState('reply');
+        root.classList.add('is-bounce');
+        if (replyTimer) window.clearTimeout(replyTimer);
+        replyTimer = window.setTimeout(function () {
+          root.classList.remove('is-bounce');
+          setState('idle');
+        }, 1200);
+      });
+
+      document.addEventListener('movi:watch-thread', function () {
+        if (!chatThread) return;
+        const rect = chatThread.getBoundingClientRect();
+        lookAtPoint(rect.left + rect.width * 0.72, rect.top + rect.height * 0.26);
+      });
+    }
+
+    syncState();
+    scheduleBlink();
+
+    root.__moviController = {
+      setState: setState,
+      lookAtPoint: lookAtPoint,
+      reactToTap: reactToTap
+    };
+    return root.__moviController;
+  }
+
+  document.querySelectorAll('[data-movi-mascot]').forEach(function (node) {
+    createMascotController(node);
+  });
+})();
+</script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

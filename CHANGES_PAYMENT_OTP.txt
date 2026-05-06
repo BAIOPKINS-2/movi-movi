@@ -1,0 +1,23 @@
+Movitae demo - booking & payment upgrade
+
+Nuove aggiunte:
+- Checkout dedicato prima della prenotazione finale
+- Pagamento contestuale con doppia conferma
+- Prenotazione confermata solo dopo il pagamento
+- Generazione OTP univoco a 6 cifre per ingresso in palestra
+- Possibilità di rigenerare l'OTP dalla scheda prenotazione
+
+File principali aggiornati:
+- app.py
+- services/demo_repository.py
+- utils/db.py
+- schema.sql
+- templates/discover.html
+- templates/checkout.html
+- templates/booking_detail.html
+- templates/bookings.html
+- static/app.css
+
+Note tecniche:
+- Il database esistente viene aggiornato a runtime con colonne aggiuntive su bookings.
+- Il pagamento è demo UI/backend: non usa Stripe reale, ma simula conferma e reference.

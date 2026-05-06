@@ -1,0 +1,22 @@
+UI refresh wireframe-oriented
+
+Aggiornati:
+- templates/base.html
+- templates/dashboard.html
+- templates/discover.html
+- templates/bookings.html
+- templates/booking_detail.html
+- templates/assistant.html
+- templates/onboarding.html
+- static/app.css
+
+Cosa è stato fatto:
+- look mobile-first più vicino ai wireframe allegati
+- floating menu fisso in basso con bottone centrale evidenziato
+- cards, spacing, colori e gerarchie più simili al riferimento
+- discover con Google Maps mantenuta
+- marker utente + palestre restano gestiti dalle API esistenti
+- booking detail e bookings riallineati al linguaggio visuale del wireframe
+
+Nota:
+- ho mantenuto il backend e gli script API esistenti, cambiando soprattutto il layer UI.

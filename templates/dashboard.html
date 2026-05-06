@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% block app_subtitle %}il tuo benessere, ogni giorno{% endblock %}
+{% block content %}
+<div class="screen dashboard-screen home-v2">
+  <section class="home-hero-card hero-surface">
+    <div class="home-hero-copy">
+      <div class="wire-hero-badge">HOME</div>
+      <h1 class="wire-hero-title">Ciao {{ data.profile.name.split()[0] if data.profile else "Marco" }}</h1>
+      <p class="wire-copy">Tutto quello che ti serve in un colpo d’occhio: attività consigliate, punti, missioni e prossime prenotazioni.</p>
+      <div class="home-quick-stats">
+        <div class="home-stat-pill"><span>Punti</span><strong>{{ data.points }}</strong></div>
+        <div class="home-stat-pill"><span>Tier</span><strong>{{ data.current_tier.name if data.current_tier else "Base" }}</strong></div>
+      </div>
+    </div>
+    <div class="home-hero-media home-hero-avatar">
+      {% set avatar = {'style': data.profile.avatar_style or 'spark', 'color': data.profile.avatar_color or 'ruby', 'accessory': data.profile.avatar_accessory or 'bolt', 'skin_tone': data.profile.avatar_skin_tone or 'medium_golden', 'hair_style': data.profile.avatar_hair_style or 'curly', 'hair_color': data.profile.avatar_hair_color or 'dark_brown', 'eye_style': data.profile.avatar_eye_style or 'soft', 'eyewear': data.profile.avatar_eyewear or 'none', 'background': data.profile.avatar_background or 'sunrise'} %}
+      {% set preview_size = 'hero' %}
+      {% set preview_id = 'dashboard-avatar' %}
+      {% include "_avatar_builder.html" %}
+    </div>
+  </section>
+
+  <section class="home-balance-grid">
+    <article class="points-master-card home-points-card">
+      <div class="points-master-top">
+        <div>
+          <div class="eyebrow light">PUNTI TOTALI</div>
+          <div class="points-master-value">{{ data.points }}<span>PTS</span></div>
+        </div>
+        <div class="points-ring">{{ data.current_tier.name if data.current_tier else "Seed" }}</div>
+      </div>
+      {% set next_points = data.next_tier.points_required if data.next_tier else data.points %}
+      {% set pct = ((data.points / next_points) * 100) if next_points else 100 %}
+      <div class="progress-track"><div class="progress-track-fill" style="width:{{ 100 if pct > 100 else pct }}%"></div></div>
+      <div class="points-master-meta">
+        <span>{{ data.profile.goal|goal_label if data.profile else "Movimento" }}</span>
+        <span>{% if data.next_tier %}{{ data.next_tier.points_required - data.points }} pt al prossimo tier{% else %}Top tier{% endif %}</span>
+      </div>
+    </article>
+
+    <article class="calendar-card home-next-card">
+      <div class="section-heading compact-heading">
+        <div>
+          <div class="eyebrow">PROSSIMA</div>
+          <h2>Attività</h2>
+        </div>
+        <a class="mini-link" href="{{ url_for('bookings_view', user_id=active_user_id) }}">Apri</a>
+      </div>
+      {% if data.upcoming %}
+        {% set booking = data.upcoming[0] %}
+        <div class="calendar-row home-calendar-row">
+          <div class="date-pill"><span>{{ booking.start_at|dt("%a") }}</span><strong>{{ booking.start_at|dt("%d") }}</strong></div>
+          <div class="calendar-main"><div class="title">{{ booking.activity_name }}</div><div class="sub">{{ booking.gym_name }}</div></div>
+          <span class="status-chip status-chip-green">{{ booking.status }}</span>
+        </div>
+      {% else %}
+        <div class="calendar-row home-calendar-row">
+          <div class="date-pill"><span>Oggi</span><strong>--</strong></div>
+          <div class="calendar-main"><div class="title">Nessuna attività in programma</div><div class="sub">Scopri le lezioni disponibili vicino a te.</div></div>
+        </div>
+      {% endif %}
+    </article>
+  </section>
+
+  {% if data.mission %}
+  <section class="feature-card feature-card-red home-mission-card">
+    <div>
+      <div class="eyebrow light">MISSIONE DEL GIORNO</div>
+      <h2>{{ data.mission.title }}</h2>
+      <p>{{ data.mission.description }}</p>
+    </div>
+    <div class="feature-actions">
+      <span class="soft-pill soft-pill-light">{{ data.mission.duration }} min</span>
+      <span class="soft-pill soft-pill-light">+{{ data.mission.reward_points }} pt</span>
+      <form method="post" action="{{ url_for('finish_mission', user_mission_id=data.mission.user_mission_id) }}">
+        <input type="hidden" name="user_id" value="{{ active_user_id }}">
+        <button class="primary-btn primary-btn-white" type="submit">Inizia</button>
+      </form>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="stack-card home-routine-card">
+    <div class="section-heading">
+      <div><div class="eyebrow">PER TE</div><h2>La prossima attività ideale</h2></div>
+      <a class="mini-link" href="{{ url_for('discover', user_id=active_user_id) }}">Vedi tutto</a>
+    </div>
+    {% if data.recommendation %}
+    <a class="activity-tile activity-tile-large home-activity" href="{{ url_for('discover', user_id=active_user_id) }}">
+      <div class="activity-thumb"><img src="{{ url_for('static', filename='placeholder-yoga.jpg' if data.recommendation.activity.goal == 'relax' else 'placeholder-running.jpg' if data.recommendation.activity.goal == 'fitness' else 'placeholder-nature.jpg' if data.recommendation.activity.goal == 'recovery' else 'placeholder-salomon.jpg') if data.recommendation.activity and data.recommendation.activity.goal else url_for('static', filename='placeholder-running.jpg') }}" alt="Attività"></div>
+      <div class="activity-copy">
+        <div class="activity-line"><div class="title">{{ data.recommendation.activity.name }}</div><span class="status-chip">{{ data.recommendation.activity.goal|goal_label }}</span></div>
+        <div class="sub">{{ data.recommendation.gym.name if data.recommendation.gym else 'Ovunque' }}</div>
+        <div class="activity-meta">
+          <span>{{ data.recommendation.activity.duration }} min</span>
+          {% if data.recommendation.slot %}<span>{{ data.recommendation.slot.start_at|dt("%H:%M") }}</span>{% endif %}
+          {% if data.recommendation.gym %}<span>{{ data.recommendation.gym.city }}</span>{% endif %}
+        </div>
+      </div>
+    </a>
+    {% endif %}
+    <div class="micro-list home-micro-grid">
+      <div class="micro-item"><span class="micro-icon">💧</span><div><div class="title">Bevi più acqua</div><div class="sub">Routine quotidiana</div></div></div>
+      <div class="micro-item"><span class="micro-icon">🧘</span><div><div class="title">10 min stretching</div><div class="sub">Completata</div></div></div>
+    </div>
+  </section>
+
+  <section class="nearby-card home-nearby-card">
+    <div class="section-heading">
+      <div><div class="eyebrow">VICINO A TE</div><h2>Scelte veloci</h2></div>
+      <a class="mini-link" href="{{ url_for('discover', user_id=active_user_id) }}">Mappa +</a>
+    </div>
+    <div class="nearby-scroll">
+      {% for gym in data.nearby[:3] if data.nearby %}
+      <a class="nearby-item" href="{{ url_for('discover', user_id=active_user_id) }}">
+        <div class="nearby-image"><img src="{{ url_for('static', filename='placeholder-running.jpg') }}" alt="{{ gym.name }}"></div>
+        <div class="title">{{ gym.name }}</div>
+        <div class="sub">{{ gym.city }} · {{ "%.1f"|format(gym.distance_km or 0) }} km</div>
+      </a>
+      {% endfor %}
+      {% if not data.nearby %}
+      <div class="placeholder-panel placeholder-panel-mascot">
+        <div class="placeholder-panel-copy"><div class="title">Non sai da dove iniziare?</div><div class="sub">Chiedi a Movi un piano personale.</div><a class="ghost-btn" href="{{ url_for('assistant_view', user_id=active_user_id) }}">Prova l'assistente</a></div>
+        <div class="placeholder-panel-figure">{% set mascot_size = 'sm' %}{% set mascot_mode = 'soft' %}{% set mascot_class = 'dashboard-mascot' %}{% include "_movi_mascot.html" %}</div>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+</div>
+{% endblock %}

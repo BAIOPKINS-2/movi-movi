@@ -1,0 +1,260 @@
+{% extends "base.html" %}
+{% block app_subtitle %}strumenti partner per gestire centro, reception e visibilità{% endblock %}
+{% block content %}
+<div class="screen business-screen business-v2">
+  <section class="wire-hero hero-surface business-hero business-hero-upgraded business-hero-v2">
+    <div class="wire-hero-badge">AREA PARTNER</div>
+    <div class="business-hero-row business-hero-row-v2">
+      <div class="business-hero-copy">
+        <h1 class="wire-hero-title">{{ data.active_gym.name if data.active_gym else 'Movitae Partner' }}</h1>
+        <p class="wire-copy">
+          {% if data.active_gym %}
+          Una console partner semplice da usare su smartphone: numeri essenziali, check-in rapido e profilo pubblico sempre sotto controllo.
+          {% else %}
+          Gestisci il centro, aggiorna il profilo pubblico e controlla prenotazioni e accessi da una sola schermata.
+          {% endif %}
+        </p>
+        <div class="business-hero-pill-row">
+          <span class="soft-pill business-soft-pill">dashboard leggibile</span>
+          <span class="soft-pill business-soft-pill">check-in veloce</span>
+          <span class="soft-pill business-soft-pill">profilo pubblico</span>
+        </div>
+      </div>
+      <div class="business-hero-badge-card business-city-card">
+        <small>centro attivo</small>
+        <strong>{{ data.active_gym.city if data.active_gym and data.active_gym.city else 'Roma' }}</strong>
+        <span>{% if data.active_gym and data.active_gym.address %}{{ data.active_gym.address }}{% else %}profilo pronto alla pubblicazione{% endif %}</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="business-kpi-grid business-kpi-grid-v2">
+    <article class="mini-stat-card business-kpi-card"><small>Centri</small><strong>{{ data.totals.gym_count }}</strong><span>rete partner</span></article>
+    <article class="mini-stat-card business-kpi-card"><small>Prenotazioni</small><strong>{{ data.totals.booking_count }}</strong><span>gestite</span></article>
+    <article class="mini-stat-card business-kpi-card"><small>Slot</small><strong>{{ data.totals.slot_count }}</strong><span>pubblicati</span></article>
+    <article class="mini-stat-card business-kpi-card"><small>Valore demo</small><strong>€ {{ "%.0f"|format(data.totals.revenue_demo) }}</strong><span>stimato</span></article>
+  </section>
+
+  <section class="business-grid business-grid-main business-grid-main-v2">
+    <article class="stack-card business-spotlight-card business-spotlight-card-v2">
+      <div class="section-heading business-heading">
+        <div>
+          <div class="eyebrow">OGGI</div>
+          <h2>Centro e azioni rapide</h2>
+          <p>Una vista pulita per capire subito cosa sta succedendo, senza colonne strette o blocchi difficili da leggere.</p>
+        </div>
+        <a class="mini-link" href="{{ url_for('auth_gym_page', user_id=active_user_id, mode='login') }}">Login partner</a>
+      </div>
+
+      <div class="business-profile-card business-profile-card-featured">
+        <div class="business-profile-main">
+          <div class="business-profile-icon">🏟️</div>
+          <div>
+            <strong>{{ data.active_gym.name if data.active_gym else 'Centro partner Movitae' }}</strong>
+            <div class="sub">
+              {% if data.active_gym %}
+              {{ data.active_gym.address }}{% if data.active_gym.city %} · {{ data.active_gym.city }}{% endif %}
+              {% else %}
+              Profilo business pronto per essere pubblicato in modo più credibile.
+              {% endif %}
+            </div>
+          </div>
+        </div>
+
+        <div class="business-profile-stats">
+          <span><small>Slot</small><strong>{{ data.active_gym.slot_count if data.active_gym else 0 }}</strong></span>
+          <span><small>Booking</small><strong>{{ data.active_gym.booking_count if data.active_gym else 0 }}</strong></span>
+          <span><small>Incasso</small><strong>€ {{ "%.0f"|format(data.active_gym.revenue_demo if data.active_gym else 0) }}</strong></span>
+        </div>
+
+        <div class="business-chip-grid">
+          <span class="business-chip">profilo visibile</span>
+          <span class="business-chip">reception pronta</span>
+          <span class="business-chip">mobile first</span>
+        </div>
+      </div>
+
+      <div class="business-actions-row">
+        <a class="primary-btn business-inline-btn" href="{{ url_for('auth_gym_page', user_id=active_user_id, mode='register') }}">Aggiungi centro</a>
+        <button class="ghost-btn ghost-btn-strong business-inline-btn" type="button" id="refresh-business-api">Aggiorna dati</button>
+      </div>
+
+      <div id="business-api-status" class="discover-map-status business-status-box">Panoramica partner pronta: numeri, centri e attività recenti sono raccolti in una schermata unica e più leggibile.</div>
+
+      <div class="business-ops-grid">
+        <article class="business-ops-card">
+          <small>Reception</small>
+          <strong>Check-in senza attriti</strong>
+          <span>Un solo campo OTP e un’azione chiara, comoda anche al banco.</span>
+        </article>
+        <article class="business-ops-card">
+          <small>Profilo</small>
+          <strong>Informazioni subito chiare</strong>
+          <span>Nome centro, indirizzo e disponibilità restano leggibili al primo sguardo.</span>
+        </article>
+        <article class="business-ops-card">
+          <small>Controllo</small>
+          <strong>Numeri sempre visibili</strong>
+          <span>Booking, slot e valore demo sono raccolti in card compatte ma leggibili.</span>
+        </article>
+      </div>
+    </article>
+
+    <article class="stack-card business-checkin-card business-checkin-card-v2">
+      <div class="section-heading business-heading">
+        <div>
+          <div class="eyebrow">CHECK-IN</div>
+          <h2>Conferma accesso cliente</h2>
+          <p>Inserisci il codice OTP mostrato dall’utente per validare l’ingresso in reception.</p>
+        </div>
+      </div>
+
+      <form method="post" action="{{ url_for('business_checkin') }}" class="checkout-form business-checkin-form">
+        <input type="hidden" name="user_id" value="{{ active_user_id }}">
+        <input type="hidden" name="gym_id" value="{{ data.active_gym_id or '' }}">
+        <label class="field-label">Codice OTP cliente
+          <input class="text-input" type="text" name="otp_code" maxlength="6" inputmode="numeric" placeholder="123456" required>
+        </label>
+        <button class="primary-btn" type="submit">Conferma check-in</button>
+      </form>
+
+      <div class="business-note-card">
+        <strong>Uso rapido</strong>
+        <span>Pulsanti grandi, testo leggibile e flusso lineare per reception, sala o cassa.</span>
+      </div>
+
+      <div class="business-checklist-card">
+        <div class="eyebrow">PRIORITÀ</div>
+        <ul class="business-checklist">
+          <li>Controlla gli slot attivi</li>
+          <li>Verifica le ultime prenotazioni</li>
+          <li>Gestisci gli arrivi con OTP</li>
+        </ul>
+      </div>
+    </article>
+  </section>
+
+  <section class="business-grid business-grid-secondary business-grid-secondary-v2">
+    <article class="stack-card business-commercial-card business-commercial-card-v2">
+      <div class="section-heading business-heading">
+        <div>
+          <div class="eyebrow">PROFILO PUBBLICO</div>
+          <h2>Come il centro appare agli utenti</h2>
+          <p>Questa sezione mostra il valore commerciale del profilo: informazioni chiare, fiducia immediata e prenotazione più semplice.</p>
+        </div>
+      </div>
+
+      <div class="business-value-grid">
+        <article class="business-value-card">
+          <strong>Più fiducia</strong>
+          <span>Indirizzo, città e disponibilità sono leggibili senza sforzo.</span>
+        </article>
+        <article class="business-value-card">
+          <strong>Prenotazione più veloce</strong>
+          <span>Le informazioni essenziali arrivano subito, anche su schermi piccoli.</span>
+        </article>
+        <article class="business-value-card">
+          <strong>Immagine più solida</strong>
+          <span>Gerarchie, colori e testi sembrano da prodotto reale e non da beta.</span>
+        </article>
+      </div>
+
+      <div class="business-public-preview">
+        <div class="business-public-preview-copy">
+          <small>anteprima scheda</small>
+          <strong>{{ data.active_gym.name if data.active_gym else 'Centro partner Movitae' }}</strong>
+          <span>{% if data.active_gym %}{{ data.active_gym.address }}{% if data.active_gym.city %} · {{ data.active_gym.city }}{% endif %}{% else %}Centro pronto per comparire in Scopri{% endif %}</span>
+        </div>
+        <div class="business-public-preview-metric">
+          <span>Booking</span>
+          <strong>{{ data.active_gym.booking_count if data.active_gym else 0 }}</strong>
+        </div>
+      </div>
+    </article>
+
+    <article class="stack-card business-centers-card business-centers-card-v2">
+      <div class="section-heading business-heading">
+        <div>
+          <div class="eyebrow">RETE PARTNER</div>
+          <h2>Centri disponibili</h2>
+          <p>Scegli un centro per vedere dati, posizione e stato demo senza cambiare flusso.</p>
+        </div>
+        <span class="status-chip">{{ data.gyms|length }} centri</span>
+      </div>
+      <div id="business-partner-list" class="business-partner-list">
+        {% for gym in data.gyms[:6] %}
+        <a class="booking-list-item business-list-item{% if data.active_gym and gym.id == data.active_gym.id %} is-active{% endif %}" href="{{ url_for('business', user_id=active_user_id, gym_id=gym.id) }}">
+          <div class="booking-list-copy">
+            <div class="title">{{ gym.name }}</div>
+            <div class="sub">{{ gym.address }}{% if gym.city %} · {{ gym.city }}{% endif %}</div>
+          </div>
+          <div class="detail-pill"><small>Booking</small><strong>{{ gym.booking_count }}</strong></div>
+        </a>
+        {% endfor %}
+      </div>
+    </article>
+  </section>
+
+  <section class="stack-card business-bookings-card business-bookings-card-v2">
+    <div class="section-heading business-heading">
+      <div>
+        <div class="eyebrow">MOVIMENTI</div>
+        <h2>Prenotazioni recenti</h2>
+        <p>Un elenco rapido per controllare utente, centro e stato di pagamento.</p>
+      </div>
+    </div>
+    {% for row in data.recent_bookings[:8] %}
+    <div class="booking-list-item business-list-item">
+      <div class="booking-list-copy">
+        <div class="title">{{ row.activity_name }}</div>
+        <div class="sub">{{ row.email }} · {{ row.gym_name }}</div>
+      </div>
+      <span class="status-chip {% if row.payment_status == 'paid' %}status-chip-green{% endif %}">{{ row.payment_status }}</span>
+    </div>
+    {% else %}
+    <div class="placeholder-panel">
+      <div class="title">Nessuna prenotazione recente</div>
+      <div class="sub">Le prossime prenotazioni confermate appariranno qui.</div>
+    </div>
+    {% endfor %}
+  </section>
+</div>
+<script>
+(function () {
+  const button = document.getElementById('refresh-business-api');
+  const list = document.getElementById('business-partner-list');
+  const status = document.getElementById('business-api-status');
+  if (!button || !list || !status) return;
+
+  function setStatus(message, kind) {
+    status.textContent = message;
+    status.classList.remove('is-error', 'is-success', 'is-loading');
+    if (kind) status.classList.add(kind);
+  }
+
+  function renderGyms(gyms) {
+    list.innerHTML = '';
+    gyms.slice(0, 6).forEach((gym) => {
+      const anchor = document.createElement('a');
+      anchor.className = 'booking-list-item business-list-item';
+      anchor.href = '/business?user_id={{ active_user_id }}&gym_id=' + encodeURIComponent(gym.id);
+      anchor.innerHTML = '<div class="booking-list-copy"><div class="title">' + gym.name + '</div><div class="sub">' + [gym.address, gym.city].filter(Boolean).join(' · ') + '</div></div><div class="detail-pill"><small>Booking</small><strong>' + (gym.booking_count || 0) + '</strong></div>';
+      list.appendChild(anchor);
+    });
+  }
+
+  button.addEventListener('click', async function () {
+    setStatus('Aggiornamento dati in corso…', 'is-loading');
+    try {
+      const response = await fetch('/api/business/overview');
+      const payload = await response.json();
+      if (!response.ok || payload.error) throw new Error(payload.error || 'Errore API business');
+      renderGyms(payload.gyms || []);
+      setStatus('Dati partner aggiornati.', 'is-success');
+    } catch (error) {
+      setStatus(error.message || 'Errore di aggiornamento.', 'is-error');
+    }
+  });
+})();
+</script>
+{% endblock %}

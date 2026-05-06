@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" shape-rendering="crispEdges">
+  <rect width="200" height="200" fill="#fff"/>
+  <g fill="#111">
+    <rect x="10" y="10" width="56" height="56"/><rect x="18" y="18" width="40" height="40" fill="#fff"/><rect x="26" y="26" width="24" height="24"/>
+    <rect x="134" y="10" width="56" height="56"/><rect x="142" y="18" width="40" height="40" fill="#fff"/><rect x="150" y="26" width="24" height="24"/>
+    <rect x="10" y="134" width="56" height="56"/><rect x="18" y="142" width="40" height="40" fill="#fff"/><rect x="26" y="150" width="24" height="24"/>
+    <rect x="84" y="12" width="12" height="12"/><rect x="108" y="12" width="12" height="12"/><rect x="84" y="36" width="12" height="12"/><rect x="108" y="36" width="12" height="12"/>
+    <rect x="84" y="84" width="12" height="12"/><rect x="96" y="96" width="12" height="12"/><rect x="108" y="84" width="12" height="12"/>
+    <rect x="132" y="84" width="12" height="12"/><rect x="156" y="84" width="12" height="12"/><rect x="180" y="84" width="12" height="12"/>
+    <rect x="84" y="108" width="12" height="12"/><rect x="108" y="108" width="12" height="12"/><rect x="132" y="108" width="12" height="12"/><rect x="156" y="108" width="12" height="12"/>
+    <rect x="84" y="132" width="12" height="12"/><rect x="108" y="132" width="12" height="12"/><rect x="144" y="132" width="12" height="12"/><rect x="168" y="132" width="12" height="12"/>
+    <rect x="84" y="156" width="12" height="12"/><rect x="96" y="168" width="12" height="12"/><rect x="108" y="156" width="12" height="12"/><rect x="144" y="156" width="12" height="12"/><rect x="168" y="156" width="12" height="12"/>
+  </g>
+</svg>

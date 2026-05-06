@@ -1,0 +1,253 @@
+{% extends "base.html" %}
+{% block app_subtitle %}personalizzazione avatar stile Apple{% endblock %}
+{% block content %}
+{% set avatar = data.avatar if data and data.avatar else {} %}
+{% set options = data.options if data and data.options else {} %}
+<div class="screen">
+  <section class="onboard-slide soft-alt avatar-maker-screen">
+    <div class="wire-hero-badge">AVATAR MAKER</div>
+    <h1 class="wire-hero-title centered">Crea il tuo avatar profilo</h1>
+    <p class="wire-copy centered">Il personaggio viene usato come immagine del profilo in tutta l’app: header, home e schermate principali.</p>
+
+    <form method="post" class="avatar-form avatar-maker-form">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="next_step" value="{{ 'onboarding_done' if request.args.get('from_onboarding') else 'settings' }}">
+
+      <div class="avatar-preview-card avatar-preview-shell-card">
+        <div class="avatar-preview-topline">
+          <span class="eyebrow">ANTEPRIMA PROFILO</span>
+          <span class="status-chip">custom live preview</span>
+        </div>
+        <div class="avatar-maker-preview-layout">
+          {% set preview_id = 'avatar-preview' %}
+          {% set preview_size = 'hero' %}
+          {% include "_avatar_builder.html" %}
+          <div class="avatar-preview-copy">
+            <strong>Usato come immagine profilo</strong>
+            <p>{{ avatar.motto or 'Personalizza volto, outfit e sfondo. Il risultato verrà mostrato in tutto il prodotto.' }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="avatar-section-card">
+        <div class="section-title-row"><h2>Preset rapidi</h2><span>Pronti all'uso</span></div>
+        <p class="wire-copy small-copy">Preview live: ogni modifica aggiorna subito l'avatar prima del salvataggio.</p>
+        <div class="avatar-preset-grid">
+          <button type="button" class="avatar-preset-card" data-avatar-preset="spark"><strong>Daily Glow</strong><small>Luminoso e morbido.</small></button>
+          <button type="button" class="avatar-preset-card" data-avatar-preset="pulse"><strong>Active Focus</strong><small>Più deciso e sportivo.</small></button>
+          <button type="button" class="avatar-preset-card" data-avatar-preset="zen"><strong>Soft Calm</strong><small>Più rilassato.</small></button>
+        </div>
+      </div>
+
+      <div class="avatar-section-card">
+        <div class="section-title-row"><h2>Volto e capelli</h2><span>Base visiva</span></div><p class="wire-copy small-copy">Ho sostituito la palette precedente con opzioni più inclusive: più carnagioni, più texture e più tagli reali.</p>
+        <div class="avatar-choice-grid avatar-choice-grid-4">
+          {% for item in options.skin_tones %}
+          <label class="avatar-color-chip"><input type="radio" name="avatar_skin_tone" value="{{ item.value }}" {% if (avatar.skin_tone or 'medium_golden') == item.value %}checked{% endif %}><span class="avatar-skin-dot avatar-skin-{{ item.value }}"></span><span>{{ item.label }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="avatar-choice-grid">
+          {% for item in options.hair_styles %}
+          <label class="avatar-choice-card"><input type="radio" name="avatar_hair_style" value="{{ item.value }}" {% if (avatar.hair_style or 'curly') == item.value %}checked{% endif %}><span class="avatar-choice-emoji">{{ item.emoji }}</span><strong>{{ item.label }}</strong><small>{{ item.description }}</small></label>
+          {% endfor %}
+        </div>
+        <div class="avatar-choice-grid avatar-choice-grid-4">
+          {% for item in options.hair_colors %}
+          <label class="avatar-color-chip"><input type="radio" name="avatar_hair_color" value="{{ item.value }}" {% if (avatar.hair_color or 'dark_brown') == item.value %}checked{% endif %}><span class="avatar-hair-dot avatar-hair-{{ item.value }}"></span><span>{{ item.label }}</span></label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="avatar-section-card">
+        <div class="section-title-row"><h2>Occhi e accessori</h2><span>Dettagli</span></div>
+        <div class="avatar-choice-grid avatar-choice-grid-3">
+          {% for item in options.eye_styles %}
+          <label class="avatar-choice-card compact"><input type="radio" name="avatar_eye_style" value="{{ item.value }}" {% if (avatar.eye_style or 'soft') == item.value %}checked{% endif %}><span class="avatar-choice-emoji">{{ '◡' if item.value == 'smile' else ('◉' if item.value == 'focus' else '•') }}</span><strong>{{ item.label }}</strong></label>
+          {% endfor %}
+        </div>
+        <div class="avatar-choice-grid avatar-choice-grid-4">
+          {% for item in options.eyewear_options %}
+          <label class="avatar-choice-card compact"><input type="radio" name="avatar_eyewear" value="{{ item.value }}" {% if (avatar.eyewear or 'none') == item.value %}checked{% endif %}><span class="avatar-choice-emoji">{{ '—' if item.value == 'none' else ('◯' if item.value == 'round' else ('▭' if item.value == 'bold' else '⬒')) }}</span><strong>{{ item.label }}</strong></label>
+          {% endfor %}
+        </div>
+        <div class="avatar-choice-grid compact">
+          {% for item in options.accessories %}
+          <label class="avatar-choice-card compact"><input type="radio" name="avatar_accessory" value="{{ item.value }}" {% if (avatar.accessory or 'bolt') == item.value %}checked{% endif %}><span class="avatar-choice-emoji">{{ item.emoji }}</span><strong>{{ item.label }}</strong></label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="avatar-section-card">
+        <div class="section-title-row"><h2>Outfit e sfondo</h2><span>Immagine profilo</span></div>
+        <div class="avatar-color-row">
+          {% for item in options.colors %}
+          <label class="avatar-color-chip"><input type="radio" name="avatar_color" value="{{ item.value }}" {% if (avatar.color or 'ruby') == item.value %}checked{% endif %}><span class="avatar-color-dot avatar-color-{{ item.value }}"></span><span>{{ item.label }}</span></label>
+          {% endfor %}
+        </div>
+        <div class="avatar-choice-grid avatar-choice-grid-4">
+          {% for item in options.backgrounds %}
+          <label class="avatar-choice-card compact"><input type="radio" name="avatar_background" value="{{ item.value }}" {% if (avatar.background or 'sunrise') == item.value %}checked{% endif %}><span class="avatar-choice-emoji">{{ '☀️' if item.value == 'sunrise' else ('☁️' if item.value == 'cloud' else ('🪩' if item.value == 'studio' else '🌙')) }}</span><strong>{{ item.label }}</strong></label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="avatar-section-card">
+        <div class="section-title-row"><h2>Firma del profilo</h2><span>Facoltativo</span></div>
+        <textarea class="settings-textarea" name="avatar_motto" rows="3" maxlength="80" placeholder="Es. Mi muovo bene, ogni giorno.">{{ avatar.motto or '' }}</textarea>
+      </div>
+
+      <div class="slot-footer-actions onboarding-actions">
+        <button class="primary-btn" type="submit">Salva avatar</button>
+        <a class="ghost-btn" href="{{ url_for('dashboard', user_id=active_user_id) }}">Torna alla home</a>
+      </div>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+  function getValue(form, name, fallback) {
+    const checked = form.querySelector('input[name="' + name + '"]:checked');
+    return checked ? checked.value : fallback;
+  }
+
+  function buildAvatarSvg(config) {
+    const skins = {
+      fair_neutral:'#f2d6c6', fair_warm:'#ecc4ad', light_olive:'#d7b08c', medium_golden:'#c48a63',
+      tan_olive:'#a9714d', brown_neutral:'#87563b', deep_rich:'#5f3b2a', deep_cool:'#4c3026'
+    };
+    const hairs = {
+      black:'#171719', dark_brown:'#352823', chestnut:'#6d432f', auburn:'#8f4b35', blonde:'#d1b06a', silver:'#a3a6b1'
+    };
+    const outfits = { ruby:'#c85b3f', coral:'#df8f78', ocean:'#5b7fcf', forest:'#6f8762', midnight:'#32415d' };
+    const backgrounds = {
+      sunrise:['#ffd7d8','#f6f4ff'], cloud:['#eef4ff','#dce8ff'], studio:['#f8efe9','#efe4dd'], night:['#252b42','#54648f']
+    };
+    const accessories = { bolt:'⚡', leaf:'🌿', star:'⭐', wave:'🌊' };
+    const skin = skins[config.skin_tone] || skins.medium_golden;
+    const hair = hairs[config.hair_color] || hairs.dark_brown;
+    const outfit = outfits[config.color] || outfits.ruby;
+    const bg = backgrounds[config.background] || backgrounds.sunrise;
+    const acc = accessories[config.accessory] || accessories.bolt;
+
+    let backHair = '';
+    let topHair = '';
+    let sideHair = '';
+    switch (config.hair_style) {
+      case 'buzz':
+        topHair = `<path d="M67 77c7-21 24-33 43-33 19 0 36 12 43 33-23-8-63-8-86 0z"/>`;
+        break;
+      case 'pixie':
+        topHair = `<path d="M66 83c5-27 23-41 44-41 26 0 43 16 44 41-13-10-33-17-50-17-14 0-27 4-38 9z"/>`;
+        break;
+      case 'soft_bob':
+        backHair = `<path d="M60 86c4-30 23-46 50-46 27 0 46 16 50 46v60c-9 10-25 16-50 16-24 0-41-6-50-16V86z" fill="${hair}" opacity=".92"/>`;
+        topHair = `<path d="M70 80c8-23 23-34 40-34 19 0 33 10 41 34-12-7-27-11-41-11-13 0-28 4-40 11z"/>`;
+        sideHair = `<path d="M77 86c-3 12-3 22 0 36" stroke="${hair}" stroke-width="8" stroke-linecap="round" opacity=".62"/><path d="M143 86c3 12 3 22 0 36" stroke="${hair}" stroke-width="8" stroke-linecap="round" opacity=".62"/>`;
+        break;
+      case 'long':
+        backHair = `<path d="M56 88c3-32 24-50 54-50 30 0 51 18 54 50v70c-13 12-31 18-54 18-23 0-41-6-54-18V88z" fill="${hair}" opacity=".94"/>`;
+        topHair = `<path d="M68 79c8-24 23-35 42-35 21 0 37 11 42 35-12-8-27-12-42-12-14 0-29 4-42 12z"/>`;
+        sideHair = `<path d="M79 84c-4 18-5 32-2 48" stroke="${hair}" stroke-width="10" stroke-linecap="round" opacity=".72"/><path d="M141 84c4 18 5 32 2 48" stroke="${hair}" stroke-width="10" stroke-linecap="round" opacity=".72"/>`;
+        break;
+      case 'coily':
+        topHair = `<circle cx="72" cy="71" r="16"/><circle cx="88" cy="58" r="18"/><circle cx="109" cy="53" r="22"/><circle cx="132" cy="58" r="18"/><circle cx="148" cy="72" r="16"/><circle cx="156" cy="89" r="12"/><circle cx="64" cy="89" r="12"/><path d="M64 88c15-12 30-18 46-18 18 0 34 6 50 18v18H64V88z"/>`;
+        break;
+      case 'braids':
+        backHair = `<path d="M63 84c4-28 22-44 47-44 27 0 45 16 47 44-17-11-35-15-47-15-13 0-31 4-47 15z" fill="${hair}"/><rect x="66" y="88" width="10" height="56" rx="5" fill="${hair}"/><rect x="144" y="88" width="10" height="56" rx="5" fill="${hair}"/><circle cx="71" cy="145" r="7" fill="${hair}"/><circle cx="149" cy="145" r="7" fill="${hair}"/>`;
+        topHair = `<path d="M70 79c9-23 23-36 40-36 18 0 33 12 40 36-12-7-27-11-40-11s-28 4-40 11z"/>`;
+        break;
+      case 'locs':
+        backHair = `<path d="M62 84c5-28 23-44 48-44 27 0 46 16 48 44-15-12-31-15-48-15s-33 3-48 15z" fill="${hair}"/><rect x="71" y="84" width="9" height="68" rx="4.5" fill="${hair}"/><rect x="86" y="79" width="9" height="74" rx="4.5" fill="${hair}"/><rect x="101" y="76" width="9" height="78" rx="4.5" fill="${hair}"/><rect x="116" y="76" width="9" height="78" rx="4.5" fill="${hair}"/><rect x="131" y="79" width="9" height="74" rx="4.5" fill="${hair}"/><rect x="146" y="84" width="9" height="68" rx="4.5" fill="${hair}"/>`;
+        topHair = `<path d="M70 79c9-23 23-36 40-36 18 0 33 12 40 36-12-7-27-11-40-11s-28 4-40 11z"/>`;
+        break;
+      default:
+        topHair = `<circle cx="78" cy="71" r="17"/><circle cx="96" cy="60" r="19"/><circle cx="118" cy="58" r="21"/><circle cx="140" cy="65" r="18"/><circle cx="154" cy="79" r="15"/><path d="M65 82c15-11 32-16 49-16 18 0 34 4 47 15v17H65V82z"/>`;
+    }
+
+    const eyeRx = config.eye_style === 'focus' ? 5 : 4;
+    const eyeRy = config.eye_style === 'smile' ? 2.2 : 4;
+    const mouthStroke = config.eye_style === 'smile' ? 4 : 3;
+    let eyewear = '';
+    if (config.eyewear !== 'none') {
+      const stroke = config.eyewear === 'sport' ? '#1f2937' : '#2f3448';
+      const sw = config.eyewear === 'bold' ? 4 : 3;
+      const rx = config.eyewear === 'bold' ? 6 : 10;
+      eyewear = `<rect x="77" y="86" width="27" height="21" rx="${rx}" fill="none" stroke="${stroke}" stroke-width="${sw}"/><rect x="116" y="86" width="27" height="21" rx="${rx}" fill="none" stroke="${stroke}" stroke-width="${sw}"/><path d="M104 96h12" stroke="${stroke}" stroke-width="3" stroke-linecap="round"/>`;
+    }
+    return `<svg viewBox="0 0 220 220" aria-label="Avatar profilo Movitae" role="img">
+      <defs>
+        <linearGradient id="avatar-bg-live" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg[0]}"/><stop offset="100%" stop-color="${bg[1]}"/></linearGradient>
+        <linearGradient id="avatar-shirt-live" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${outfit}"/><stop offset="100%" stop-color="#ffffff"/></linearGradient>
+        <clipPath id="avatar-face-live"><circle cx="110" cy="88" r="46"/></clipPath>
+      </defs>
+      <rect x="6" y="6" width="208" height="208" rx="64" fill="url(#avatar-bg-live)"/>
+      <circle cx="38" cy="182" r="22" fill="#c7dcff" opacity=".65"/>
+      <circle cx="182" cy="40" r="18" fill="#ffffff" opacity=".82"/>
+      <path d="M63 186c8-35 28-56 47-56s39 21 47 56" fill="url(#avatar-shirt-live)"/>
+      <path d="M77 122c7 10 19 18 33 18 14 0 26-8 33-18v-8H77v8z" fill="${skin}" opacity=".3"/>
+      ${backHair}
+      <circle cx="110" cy="88" r="46" fill="${skin}"/>
+      <ellipse cx="110" cy="145" rx="30" ry="11" fill="${outfit}" opacity=".10"/>
+      <g fill="${hair}" clip-path="url(#avatar-face-live)">${topHair}</g>
+      <path d="M87 84c5-3 11-4 16-3" stroke="#47312a" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <path d="M117 81c5-1 11 0 16 3" stroke="#47312a" stroke-width="3" stroke-linecap="round" fill="none"/>
+      <ellipse cx="93" cy="97" rx="${eyeRx}" ry="${eyeRy}" fill="#1f1f25"/>
+      <ellipse cx="127" cy="97" rx="${eyeRx}" ry="${eyeRy}" fill="#1f1f25"/>
+      <path d="M110 97v10" stroke="#aa7056" stroke-width="2.4" stroke-linecap="round"/>
+      <path d="M96 116c4 4 9 6 14 6 5 0 10-2 14-6" stroke="#9f5445" stroke-width="${mouthStroke}" stroke-linecap="round" fill="none"/>
+      ${sideHair}
+      ${eyewear}
+      <text x="172" y="54" font-size="16">${acc}</text>
+    </svg>`;
+  }
+  const form = document.querySelector('.avatar-maker-form');
+  const preview = document.getElementById('avatar-preview');
+  if (!form || !preview) return;
+
+  function readConfig() {
+    return {
+      style: getValue(form, 'avatar_style', 'spark'),
+      color: getValue(form, 'avatar_color', 'ruby'),
+      accessory: getValue(form, 'avatar_accessory', 'bolt'),
+      skin_tone: getValue(form, 'avatar_skin_tone', 'medium_golden'),
+      hair_style: getValue(form, 'avatar_hair_style', 'curly'),
+      hair_color: getValue(form, 'avatar_hair_color', 'dark_brown'),
+      eye_style: getValue(form, 'avatar_eye_style', 'soft'),
+      eyewear: getValue(form, 'avatar_eyewear', 'none'),
+      background: getValue(form, 'avatar_background', 'sunrise')
+    };
+  }
+
+  function renderPreview() {
+    preview.innerHTML = buildAvatarSvg(readConfig());
+  }
+
+  form.querySelectorAll('input[type="radio"], textarea').forEach(function (el) {
+    el.addEventListener('input', renderPreview);
+    el.addEventListener('change', renderPreview);
+  });
+
+  form.querySelectorAll('[data-avatar-preset]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const preset = btn.getAttribute('data-avatar-preset');
+      const presets = {
+        spark: { avatar_style:'spark', avatar_color:'ruby', avatar_background:'sunrise', avatar_eye_style:'smile', avatar_accessory:'star' },
+        pulse: { avatar_style:'pulse', avatar_color:'ocean', avatar_background:'studio', avatar_eye_style:'focus', avatar_accessory:'bolt' },
+        zen: { avatar_style:'zen', avatar_color:'forest', avatar_background:'cloud', avatar_eye_style:'soft', avatar_accessory:'leaf' }
+      };
+      const config = presets[preset] || presets.spark;
+      Object.keys(config).forEach(function (name) {
+        const input = form.querySelector('input[name="' + name + '"][value="' + config[name] + '"]');
+        if (input) input.checked = true;
+      });
+      renderPreview();
+    });
+  });
+
+  renderPreview();
+})();
+</script>
+{% endblock %}

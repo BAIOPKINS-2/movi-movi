@@ -1,0 +1,207 @@
+{% extends "base.html" %}
+{% block app_title %}Movitae{% endblock %}
+{% block app_subtitle %}Piccoli movimenti, grandi cambiamenti.{% endblock %}
+{% block content %}
+{% set profile = data.profile or {} %}
+{% set avatar = data.avatar or {} %}
+{% set current = step or data.current_step %}
+{% set progress_map = {
+  'welcome_1': 0.0, 'welcome_2': 0.12, 'welcome_3': 0.24, 'welcome_4': 0.36,
+  'account': 0.46, 'profile': 0.60, 'magic': 0.72, 'identity': 0.84, 'ready': 0.93, 'avatar': 1.0
+} %}
+<div class="screen onboarding-pdf">
+  {% if current in ['welcome_1', 'welcome_2', 'welcome_3', 'welcome_4'] %}
+  <section class="pdf-onboarding-card">
+    {% if current == 'welcome_1' %}
+      <div class="pdf-hero-brand">
+        <div class="pdf-logo-box"><img src="{{ url_for('static', filename='movitae-logo.jpg') }}" alt="Movitae"></div>
+      </div>
+      <h1 class="pdf-title pdf-title-left">Movitae</h1>
+      <p class="pdf-copy pdf-copy-left">Piccoli movimenti, grandi cambiamenti.</p>
+    {% elif current == 'welcome_2' %}
+      <div class="pdf-image-card"><img src="{{ url_for('static', filename='placeholder-running.jpg') }}" alt="Sport, missioni e premi reali"></div>
+      <h1 class="pdf-title">Sport, missioni e <span>premi reali.</span></h1>
+      <p class="pdf-copy">Prenota campi, lezioni e sessioni sportive, completa sfide e accumula punti per riscattare sconti e badge. La tua energia diventa valore tangibile.</p>
+    {% elif current == 'welcome_3' %}
+      <div class="pdf-points-card">
+        <div class="eyebrow red">I tuoi punti</div>
+        <div class="pdf-points-value">1.250 <small>/ 2.500 Pts</small></div>
+        <div class="progress-track slim"><div class="progress-track-fill" style="width:50%"></div></div>
+        <p>Mancano 1.250 punti per il prossimo obiettivo.</p>
+      </div>
+      <h1 class="pdf-title">Cosa fa <span>Movitae</span>?</h1>
+      <p class="pdf-copy">Trasforma il tuo movimento in valore reale. Ogni sfida completata ti avvicina al tuo prossimo premio.</p>
+    {% else %}
+      <div class="pdf-image-card map-like"><img src="{{ url_for('static', filename='placeholder-yoga.jpg') }}" alt="Prenota in un lampo"></div>
+      <h1 class="pdf-title">Prenota in <span>un lampo.</span></h1>
+      <p class="pdf-copy">Esplora la mappa e prenota lezioni, campi e sessioni vicino a te in pochi tap. Prezzi trasparenti e prenotazione immediata.</p>
+    {% endif %}
+
+    <div class="pdf-dots">
+      <span class="{% if current == 'welcome_1' %}active{% endif %}"></span>
+      <span class="{% if current == 'welcome_2' %}active{% endif %}"></span>
+      <span class="{% if current == 'welcome_3' %}active{% endif %}"></span>
+      <span class="{% if current == 'welcome_4' %}active{% endif %}"></span>
+    </div>
+
+    <form method="post" class="pdf-actions">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="current_step" value="{{ current }}">
+      <button class="primary-btn pdf-primary" type="submit" name="action" value="next">Inizia ora</button>
+    </form>
+    <a class="pdf-link" href="{{ url_for('auth_user_page', mode='login', user_id=active_user_id) }}">Hai già un account? <strong>Accedi</strong></a>
+  </section>
+  {% elif current == 'account' %}
+  <section class="pdf-onboarding-card">
+    <h1 class="pdf-title">Crea il tuo account</h1>
+    <p class="pdf-copy">Scegli come iniziare a guadagnare con il tuo movimento. Iscriviti ora e ricevi <span class="text-red">100 punti bonus.</span></p>
+    <div class="pdf-auth-stack">
+      <a class="apple-btn" href="{{ url_for('auth_user_page', mode='register', user_id=active_user_id) }}">&nbsp;&nbsp;Apple ID</a>
+      <a class="google-btn" href="{{ url_for('auth_user_page', mode='register', user_id=active_user_id) }}">G&nbsp;&nbsp;Google Account</a>
+      <div class="pdf-divider"><span>Oppure</span></div>
+      <a class="outline-btn" href="{{ url_for('auth_user_page', mode='register', user_id=active_user_id) }}">Usa la tua email</a>
+    </div>
+    <form method="post" class="pdf-bottom-nav">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="current_step" value="account">
+      <button class="primary-btn pdf-primary" type="submit" name="action" value="next">Continua</button>
+    </form>
+  </section>
+  {% elif current == 'profile' %}
+  <section class="pdf-onboarding-card">
+    <div class="pdf-progress"><span style="width:60%"></span></div>
+    <h1 class="pdf-title pdf-title-left">Parlaci di te</h1>
+    <p class="pdf-copy pdf-copy-left">Bastano pochi secondi per calibrare il tuo piano.</p>
+    <form method="post" class="pdf-form-grid">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="current_step" value="profile">
+
+      <div class="pdf-field-block">
+        <div class="pdf-label-row"><span>La tua età</span><strong>{{ profile.age or 28 }}</strong></div>
+        <input class="pdf-range" type="range" name="age" min="14" max="85" value="{{ profile.age or 28 }}" oninput="this.previousElementSibling.querySelector('strong').textContent=this.value">
+        <div class="pdf-range-legend"><span>14</span><span>85+</span></div>
+      </div>
+
+      <div class="pdf-field-block">
+        <div class="pdf-label-row"><span>Attività preferite</span></div>
+        <div class="pdf-chip-grid">
+          {% for item in data.activity_options %}
+          <label class="pdf-chip {% if item.value in data.activities %}selected{% endif %}">
+            <input type="checkbox" name="activities" value="{{ item.value }}" {% if item.value in data.activities %}checked{% endif %}>
+            <span>{{ item.emoji }} {{ item.label }}</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="pdf-field-block">
+        <div class="pdf-label-row"><span>Disponibilità quotidiana</span></div>
+        <div class="pdf-time-grid">
+          {% for item in data.daily_options %}
+          <label class="pdf-time-card {% if (profile.available_time or 15) == item %}selected{% endif %}">
+            <input type="radio" name="available_time" value="{{ item }}" {% if (profile.available_time or 15) == item %}checked{% endif %}>
+            <strong>{{ "%02d"|format(item) if item < 60 else "60+" }}</strong>
+            <span>{{ item if item < 60 else "60+" }} min</span>
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="pdf-bottom-nav">
+        <button class="ghost-btn ghost-btn-strong" type="submit" name="action" value="back">Indietro</button>
+        <button class="primary-btn pdf-primary" type="submit" name="action" value="next">Avanti</button>
+      </div>
+    </form>
+  </section>
+  {% elif current == 'magic' %}
+  <section class="pdf-onboarding-card">
+    <div class="pdf-progress three"><span style="width:72%"></span></div>
+    <h1 class="pdf-title pdf-title-left">Configurazione Magica</h1>
+    <p class="pdf-copy pdf-copy-left">Risparmia tempo e lascia che l’AI si occupi dei dettagli.</p>
+    <div class="pdf-magic-card pdf-magic-card-mascot">
+      {% set mascot_id = 'magic-mascot' %}{% set mascot_size = 'lg' %}{% set mascot_mode = 'hero' %}{% set mascot_behavior = 'ambient' %}{% set mascot_class = 'magic-mascot' %}{% include "_movi_mascot.html" %}
+      <p><strong>Ciao! Sono <span class="text-red">Movi</span>, il tuo Coach AI.</strong><br>Collega Apple Health o Google Fit ed io compilerò automaticamente il tuo profilo creando sfide su misura per te!</p>
+    </div>
+    <form method="post" class="pdf-auth-stack">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="current_step" value="magic">
+      <button class="apple-btn" type="submit" name="action" value="next">&nbsp;&nbsp;Apple Health</button>
+      <button class="google-btn" type="submit" name="action" value="next">G&nbsp;&nbsp;Google Fit</button>
+      <div class="pdf-inline-links">
+        <button class="inline-link" type="submit" name="action" value="back">Torna indietro</button>
+        <button class="inline-link" type="submit" name="action" value="next">Preferisco farlo manualmente</button>
+      </div>
+    </form>
+  </section>
+  {% elif current == 'identity' %}
+  <section class="pdf-onboarding-card">
+    <div class="pdf-progress four"><span style="width:84%"></span></div>
+    <h1 class="pdf-title pdf-title-left">Chi vuoi diventare?</h1>
+    <p class="pdf-copy pdf-copy-left">Visualizza il tuo obiettivo. Definire la tua identità è il primo passo per trasformarla in realtà.</p>
+    <form method="post">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="current_step" value="identity">
+      <div class="pdf-option-list">
+        {% for item in data.identity_options %}
+        <label class="pdf-identity-card {% if (profile.goal or 'movement') == item.value or ((profile.goal or 'movement') == 'fitness' and item.value == 'athlete') %}selected{% endif %}">
+          <input type="radio" name="goal" value="{{ item.value }}" {% if (profile.goal or 'movement') == item.value or ((profile.goal or 'movement') == 'fitness' and item.value == 'athlete') %}checked{% endif %}>
+          <div class="icon">{{ item.icon }}</div>
+          <div>
+            <strong>{{ item.title }}</strong>
+            <span>{{ item.description }}</span>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+      <div class="pdf-bottom-nav">
+        <button class="ghost-btn ghost-btn-strong" type="submit" name="action" value="back">Indietro</button>
+        <button class="primary-btn pdf-primary" type="submit" name="action" value="next">Avanti</button>
+      </div>
+    </form>
+  </section>
+  {% elif current == 'ready' %}
+  <section class="pdf-onboarding-card">
+    <div class="pdf-progress five"><span style="width:93%"></span></div>
+    <h1 class="pdf-title pdf-title-left">Sei pronto, {{ (profile.name or 'Marco').split()[0] }}?</h1>
+    <p class="pdf-copy pdf-copy-left">Visualizza il tuo obiettivo. Definire la tua identità è il primo passo per trasformarla in realtà.</p>
+    <form method="post">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="current_step" value="ready">
+      <label class="pdf-toggle-card">
+        <div><strong>Attiva la mappa</strong><span>Sblocca l’accesso ai campi e alle missioni attorno a te.</span></div>
+        <input type="checkbox" name="permissions_map" value="1" {% if data.permissions.map %}checked{% endif %}>
+      </label>
+      <label class="pdf-toggle-card">
+        <div><strong>Attiva le notifiche</strong><span>Ricevi i consigli di Movi e le notifiche per migliorare la tua esperienza.</span></div>
+        <input type="checkbox" name="permissions_notifications" value="1" {% if data.permissions.notifications %}checked{% endif %}>
+      </label>
+      <label class="pdf-toggle-card">
+        <div><strong>Sottoscrivo l’impegno</strong><span>Prometto di dare valore ad ogni mio passo ed alla mia routine.</span></div>
+        <input type="checkbox" name="commitment_signed" value="1" {% if data.permissions.commitment %}checked{% endif %}>
+      </label>
+      <div class="pdf-bottom-nav">
+        <button class="ghost-btn ghost-btn-strong" type="submit" name="action" value="back">Indietro</button>
+        <button class="primary-btn pdf-primary" type="submit" name="action" value="next" {% if not data.permissions.commitment %}disabled{% endif %}>Entra in Movitae</button>
+      </div>
+    </form>
+  </section>
+  {% else %}
+  <section class="pdf-onboarding-card">
+    <h1 class="pdf-title pdf-title-left">Iniziamo, {{ (profile.name or 'Marco').split()[0] }}!</h1>
+    <p class="pdf-copy pdf-copy-left">Il tuo piano personalizzato è pronto, ora diamo un volto ai tuoi progressi creando il tuo avatar!</p>
+    <div class="avatar-finale-card avatar-finale-card-upgraded">
+      <div class="avatar-finale-mascot">{% set mascot_id = 'avatar-mascot' %}{% set mascot_size = 'md' %}{% set mascot_mode = 'soft' %}{% set mascot_behavior = 'ambient' %}{% set mascot_label = 'Movi ti aiuta a creare il tuo profilo' %}{% include "_movi_mascot.html" %}</div>
+      {% set preview_size = 'hero' %}
+      {% include "_avatar_builder.html" %}
+    </div>
+    <form method="post" class="pdf-actions">
+      <input type="hidden" name="user_id" value="{{ active_user_id }}">
+      <input type="hidden" name="current_step" value="avatar">
+      <input type="hidden" name="finish_to_avatar" value="1">
+      <button class="primary-btn pdf-primary" type="submit" name="action" value="next">Vai alla creazione</button>
+    </form>
+    <a class="pdf-link" href="{{ url_for('dashboard', user_id=active_user_id) }}">Lo faccio dopo</a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

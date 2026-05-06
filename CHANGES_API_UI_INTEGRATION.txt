@@ -1,0 +1,31 @@
+Integrazione API backend + UI completata
+
+Modifiche principali
+- ai/chat.py
+  - aggiunta funzione condivisa process_chat_request()
+  - endpoint /ai/chat ora usa la stessa logica condivisa della UI server-rendered
+
+- app.py
+  - generate_ai_preview() ora usa process_chat_request() invece della logica legacy
+  - eliminata divergenza tra preview UI e endpoint API
+
+- templates/assistant.html
+  - chat collegata in fetch a /ai/chat
+  - aggiornamento live del thread
+  - card risultato che mostra intento, attività e alternative solo quando presenti
+  - fallback server-rendered mantenuto
+
+- templates/settings.html
+  - salvataggio via /api/user/settings
+  - refresh iniziale dei valori via GET API
+
+- templates/business.html
+  - refresh live dei dati partner via /api/business/overview
+
+- static/app.css
+  - stati visuali per loading/success/error e utility hidden
+
+Obiettivo raggiunto
+- backend e UI usano contratti API coerenti
+- le pagine principali collegate alle API disponibili
+- fallback HTML classico ancora funzionante

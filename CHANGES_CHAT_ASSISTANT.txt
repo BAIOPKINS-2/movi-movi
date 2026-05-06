@@ -1,0 +1,13 @@
+Modifiche applicate:
+- La chat AI ora supporta conversazione generale, non solo raccomandazione sportiva.
+- Aggiunto rilevamento intento in services/openai_service.py:
+  - general_chat
+  - activity_recommendation
+  - followup_on_previous_activity
+- ai/chat.py ora usa il motore di raccomandazione solo quando l'intento lo richiede.
+- La risposta AI usa il messaggio reale dell'utente come centro della conversazione.
+- Il JSON di /ai/chat ora include anche il campo 'intent'.
+
+File toccati:
+- ai/chat.py
+- services/openai_service.py

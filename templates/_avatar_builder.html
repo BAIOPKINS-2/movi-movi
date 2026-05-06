@@ -1,0 +1,121 @@
+{% set avatar_map = avatar if avatar else {
+  'style': 'spark', 'color': 'ruby', 'accessory': 'bolt', 'skin_tone': 'medium_golden',
+  'hair_style': 'curly', 'hair_color': 'dark_brown', 'eye_style': 'soft', 'eyewear': 'none',
+  'background': 'sunrise', 'motto': ''
+} %}
+{% set bg1 = '#ffd7d8' %}
+{% set bg2 = '#f6f4ff' %}
+{% if avatar_map.background == 'cloud' %}{% set bg1 = '#eef4ff' %}{% set bg2 = '#dce8ff' %}{% endif %}
+{% if avatar_map.background == 'studio' %}{% set bg1 = '#f8efe9' %}{% set bg2 = '#efe4dd' %}{% endif %}
+{% if avatar_map.background == 'night' %}{% set bg1 = '#252b42' %}{% set bg2 = '#54648f' %}{% endif %}
+
+{% set skin = '#c48a63' %}
+{% if avatar_map.skin_tone == 'fair_neutral' %}{% set skin = '#f2d6c6' %}{% endif %}
+{% if avatar_map.skin_tone == 'fair_warm' %}{% set skin = '#ecc4ad' %}{% endif %}
+{% if avatar_map.skin_tone == 'light_olive' %}{% set skin = '#d7b08c' %}{% endif %}
+{% if avatar_map.skin_tone == 'medium_golden' %}{% set skin = '#c48a63' %}{% endif %}
+{% if avatar_map.skin_tone == 'tan_olive' %}{% set skin = '#a9714d' %}{% endif %}
+{% if avatar_map.skin_tone == 'brown_neutral' %}{% set skin = '#87563b' %}{% endif %}
+{% if avatar_map.skin_tone == 'deep_rich' %}{% set skin = '#5f3b2a' %}{% endif %}
+{% if avatar_map.skin_tone == 'deep_cool' %}{% set skin = '#4c3026' %}{% endif %}
+
+{% set hair = '#2f2320' %}
+{% if avatar_map.hair_color == 'black' %}{% set hair = '#171719' %}{% endif %}
+{% if avatar_map.hair_color == 'dark_brown' %}{% set hair = '#352823' %}{% endif %}
+{% if avatar_map.hair_color == 'chestnut' %}{% set hair = '#6d432f' %}{% endif %}
+{% if avatar_map.hair_color == 'auburn' %}{% set hair = '#8f4b35' %}{% endif %}
+{% if avatar_map.hair_color == 'blonde' %}{% set hair = '#d1b06a' %}{% endif %}
+{% if avatar_map.hair_color == 'silver' %}{% set hair = '#a3a6b1' %}{% endif %}
+
+{% set outfit = '#c85b3f' %}
+{% if avatar_map.color == 'coral' %}{% set outfit = '#df8f78' %}{% endif %}
+{% if avatar_map.color == 'ocean' %}{% set outfit = '#5b7fcf' %}{% endif %}
+{% if avatar_map.color == 'forest' %}{% set outfit = '#6f8762' %}{% endif %}
+{% if avatar_map.color == 'midnight' %}{% set outfit = '#32415d' %}{% endif %}
+
+{% set acc = '⚡' %}
+{% if avatar_map.accessory == 'leaf' %}{% set acc = '🌿' %}{% endif %}
+{% if avatar_map.accessory == 'star' %}{% set acc = '⭐' %}{% endif %}
+{% if avatar_map.accessory == 'wave' %}{% set acc = '🌊' %}{% endif %}
+
+<div {% if preview_id %}id="{{ preview_id }}"{% endif %} class="apple-avatar apple-avatar-{{ preview_size or 'lg' }}" data-avatar-render data-avatar-style="{{ avatar_map.style }}" data-avatar-skin="{{ avatar_map.skin_tone }}" data-avatar-hair="{{ avatar_map.hair_style }}" data-avatar-hair-color="{{ avatar_map.hair_color }}" data-avatar-color="{{ avatar_map.color }}" data-avatar-background="{{ avatar_map.background }}" data-avatar-eye="{{ avatar_map.eye_style }}" data-avatar-eyewear="{{ avatar_map.eyewear }}" data-avatar-accessory="{{ avatar_map.accessory }}">
+  <svg viewBox="0 0 220 220" aria-label="Avatar profilo Movitae" role="img">
+    <defs>
+      <linearGradient id="bg-{{ preview_id or 'avatar' }}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="{{ bg1 }}"/>
+        <stop offset="100%" stop-color="{{ bg2 }}"/>
+      </linearGradient>
+      <linearGradient id="shirt-{{ preview_id or 'avatar' }}" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="{{ outfit }}"/>
+        <stop offset="100%" stop-color="#ffffff"/>
+      </linearGradient>
+      <clipPath id="face-clip-{{ preview_id or 'avatar' }}">
+        <circle cx="110" cy="88" r="46"/>
+      </clipPath>
+    </defs>
+    <rect x="6" y="6" width="208" height="208" rx="64" fill="url(#bg-{{ preview_id or 'avatar' }})"/>
+    <circle cx="38" cy="182" r="22" fill="#c7dcff" opacity=".65"/>
+    <circle cx="182" cy="40" r="18" fill="#ffffff" opacity=".82"/>
+    <path d="M63 186c8-35 28-56 47-56s39 21 47 56" fill="url(#shirt-{{ preview_id or 'avatar' }})"/>
+    <path d="M77 122c7 10 19 18 33 18 14 0 26-8 33-18v-8H77v8z" fill="{{ skin }}" opacity=".3"/>
+
+    {% if avatar_map.hair_style == 'soft_bob' %}
+      <path d="M60 86c4-30 23-46 50-46 27 0 46 16 50 46v60c-9 10-25 16-50 16-24 0-41-6-50-16V86z" fill="{{ hair }}" opacity=".92"/>
+    {% elif avatar_map.hair_style == 'long' %}
+      <path d="M56 88c3-32 24-50 54-50 30 0 51 18 54 50v70c-13 12-31 18-54 18-23 0-41-6-54-18V88z" fill="{{ hair }}" opacity=".94"/>
+    {% elif avatar_map.hair_style == 'braids' %}
+      <path d="M63 84c4-28 22-44 47-44 27 0 45 16 47 44-17-11-35-15-47-15-13 0-31 4-47 15z" fill="{{ hair }}"/>
+      <rect x="66" y="88" width="10" height="56" rx="5" fill="{{ hair }}"/><rect x="144" y="88" width="10" height="56" rx="5" fill="{{ hair }}"/>
+      <circle cx="71" cy="145" r="7" fill="{{ hair }}"/><circle cx="149" cy="145" r="7" fill="{{ hair }}"/>
+    {% elif avatar_map.hair_style == 'locs' %}
+      <path d="M62 84c5-28 23-44 48-44 27 0 46 16 48 44-15-12-31-15-48-15s-33 3-48 15z" fill="{{ hair }}"/>
+      <rect x="71" y="84" width="9" height="68" rx="4.5" fill="{{ hair }}"/><rect x="86" y="79" width="9" height="74" rx="4.5" fill="{{ hair }}"/><rect x="101" y="76" width="9" height="78" rx="4.5" fill="{{ hair }}"/><rect x="116" y="76" width="9" height="78" rx="4.5" fill="{{ hair }}"/><rect x="131" y="79" width="9" height="74" rx="4.5" fill="{{ hair }}"/><rect x="146" y="84" width="9" height="68" rx="4.5" fill="{{ hair }}"/>
+    {% endif %}
+
+    <circle cx="110" cy="88" r="46" fill="{{ skin }}"/>
+    <ellipse cx="110" cy="145" rx="30" ry="11" fill="{{ outfit }}" opacity=".10"/>
+
+    <g fill="{{ hair }}" clip-path="url(#face-clip-{{ preview_id or 'avatar' }})">
+      {% if avatar_map.hair_style == 'buzz' %}
+      <path d="M67 77c7-21 24-33 43-33 19 0 36 12 43 33-23-8-63-8-86 0z"/>
+      {% elif avatar_map.hair_style == 'pixie' %}
+      <path d="M66 83c5-27 23-41 44-41 26 0 43 16 44 41-13-10-33-17-50-17-14 0-27 4-38 9z"/>
+      {% elif avatar_map.hair_style == 'soft_bob' %}
+      <path d="M70 80c8-23 23-34 40-34 19 0 33 10 41 34-12-7-27-11-41-11-13 0-28 4-40 11z"/>
+      {% elif avatar_map.hair_style == 'long' %}
+      <path d="M68 79c8-24 23-35 42-35 21 0 37 11 42 35-12-8-27-12-42-12-14 0-29 4-42 12z"/>
+      {% elif avatar_map.hair_style == 'curly' %}
+      <circle cx="78" cy="71" r="17"/><circle cx="96" cy="60" r="19"/><circle cx="118" cy="58" r="21"/><circle cx="140" cy="65" r="18"/><circle cx="154" cy="79" r="15"/><path d="M65 82c15-11 32-16 49-16 18 0 34 4 47 15v17H65V82z"/>
+      {% elif avatar_map.hair_style == 'coily' %}
+      <circle cx="72" cy="71" r="16"/><circle cx="88" cy="58" r="18"/><circle cx="109" cy="53" r="22"/><circle cx="132" cy="58" r="18"/><circle cx="148" cy="72" r="16"/><circle cx="156" cy="89" r="12"/><circle cx="64" cy="89" r="12"/><path d="M64 88c15-12 30-18 46-18 18 0 34 6 50 18v18H64V88z"/>
+      {% elif avatar_map.hair_style == 'braids' %}
+      <path d="M70 79c9-23 23-36 40-36 18 0 33 12 40 36-12-7-27-11-40-11s-28 4-40 11z"/>
+      {% elif avatar_map.hair_style == 'locs' %}
+      <path d="M70 79c9-23 23-36 40-36 18 0 33 12 40 36-12-7-27-11-40-11s-28 4-40 11z"/>
+      {% endif %}
+    </g>
+
+    <path d="M87 84c5-3 11-4 16-3" stroke="#47312a" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <path d="M117 81c5-1 11 0 16 3" stroke="#47312a" stroke-width="3" stroke-linecap="round" fill="none"/>
+    <ellipse cx="93" cy="97" rx="{% if avatar_map.eye_style == 'focus' %}5{% else %}4{% endif %}" ry="{% if avatar_map.eye_style == 'smile' %}2.2{% else %}4{% endif %}" fill="#1f1f25"/>
+    <ellipse cx="127" cy="97" rx="{% if avatar_map.eye_style == 'focus' %}5{% else %}4{% endif %}" ry="{% if avatar_map.eye_style == 'smile' %}2.2{% else %}4{% endif %}" fill="#1f1f25"/>
+    <path d="M110 97v10" stroke="#aa7056" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M96 116c4 4 9 6 14 6 5 0 10-2 14-6" stroke="#9f5445" stroke-width="{% if avatar_map.eye_style == 'smile' %}4{% else %}3{% endif %}" stroke-linecap="round" fill="none"/>
+
+    {% if avatar_map.hair_style == 'long' %}
+      <path d="M79 84c-4 18-5 32-2 48" stroke="{{ hair }}" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+      <path d="M141 84c4 18 5 32 2 48" stroke="{{ hair }}" stroke-width="10" stroke-linecap="round" opacity=".72"/>
+    {% elif avatar_map.hair_style == 'soft_bob' %}
+      <path d="M77 86c-3 12-3 22 0 36" stroke="{{ hair }}" stroke-width="8" stroke-linecap="round" opacity=".62"/>
+      <path d="M143 86c3 12 3 22 0 36" stroke="{{ hair }}" stroke-width="8" stroke-linecap="round" opacity=".62"/>
+    {% endif %}
+
+    {% if avatar_map.eyewear != 'none' %}
+      {% set gstroke = '#2f3448' if avatar_map.eyewear != 'sport' else '#1f2937' %}
+      <rect x="77" y="86" width="27" height="21" rx="{% if avatar_map.eyewear == 'bold' %}6{% else %}10{% endif %}" fill="none" stroke="{{ gstroke }}" stroke-width="{% if avatar_map.eyewear == 'bold' %}4{% else %}3{% endif %}"/>
+      <rect x="116" y="86" width="27" height="21" rx="{% if avatar_map.eyewear == 'bold' %}6{% else %}10{% endif %}" fill="none" stroke="{{ gstroke }}" stroke-width="{% if avatar_map.eyewear == 'bold' %}4{% else %}3{% endif %}"/>
+      <path d="M104 96h12" stroke="{{ gstroke }}" stroke-width="3" stroke-linecap="round"/>
+    {% endif %}
+    <text x="172" y="54" font-size="16">{{ acc }}</text>
+  </svg>
+</div>

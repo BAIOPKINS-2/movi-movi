@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block app_subtitle %}attiva il tuo centro e gestisci tutto da mobile{% endblock %}
+{% block content %}
+<div class="screen public-auth-screen">
+  <section class="wire-hero hero-surface auth-welcome-card">
+    <div class="wire-hero-badge">AREA PARTNER</div>
+    <h1 class="wire-hero-title">{% if auth_mode == 'register' %}Porta il tuo centro su Movitae{% else %}Accedi alla dashboard partner{% endif %}</h1>
+    <p class="wire-copy">Gestisci check-in, presenze e visibilità del tuo centro da un’interfaccia chiara, più credibile e pronta per un uso quotidiano su smartphone.</p>
+    <div class="auth-benefit-list">
+      <div class="auth-benefit-item"><strong>Più chiarezza operativa</strong><span>Reception, slot e dati principali sono leggibili in una sola vista.</span></div>
+      <div class="auth-benefit-item"><strong>Check-in immediato</strong><span>Il cliente mostra l’OTP e il centro conferma l’ingresso in pochi secondi.</span></div>
+      <div class="auth-benefit-item"><strong>Presenza più commerciale</strong><span>Il centro si presenta meglio all’utente finale con testi e UI più maturi.</span></div>
+    </div>
+  </section>
+
+  <section class="stack-card auth-card">
+    <div class="segment-tabs">
+      <a class="segment-tab {% if auth_mode != 'register' %}active{% endif %}" href="{{ url_for('auth_gym_page', user_id=active_user_id, mode='login') }}">Accedi</a>
+      <a class="segment-tab {% if auth_mode == 'register' %}active{% endif %}" href="{{ url_for('auth_gym_page', user_id=active_user_id, mode='register') }}">Registra centro</a>
+    </div>
+    {% if auth_error %}<div class="banner error">{{ auth_error }}</div>{% endif %}
+    <div class="section-heading auth-heading">
+      <div>
+        <div class="eyebrow">CENTRO PARTNER</div>
+        <h2>{% if auth_mode == 'register' %}Attiva il tuo centro{% else %}Entra nell’area partner{% endif %}</h2>
+      </div>
+      {% if auth_mode != 'register' %}<span class="status-chip">dashboard mobile</span>{% endif %}
+    </div>
+
+    <form method="post" class="checkout-form auth-form" id="gym-auth-form">
+      <input type="hidden" name="mode" value="{{ auth_mode }}">
+      <input type="hidden" name="latitude" value="">
+      <input type="hidden" name="longitude" value="">
+      {% if auth_mode == 'register' %}
+      <label class="field-label">Nome centro<input class="text-input" type="text" name="name" autocomplete="organization" placeholder="Es. Flow Yoga Prati" required></label>
+      {% endif %}
+      <label class="field-label">Email<input class="text-input" type="email" name="email" autocomplete="username" required></label>
+      <label class="field-label">Password<input class="text-input" type="password" name="password" autocomplete="current-password" required></label>
+      {% if auth_mode == 'register' %}
+      <label class="field-label">Via / indirizzo<input class="text-input" type="text" name="address" autocomplete="street-address" placeholder="Es. Via Cola di Rienzo 118"></label>
+      <label class="field-label">Città<input class="text-input" type="text" name="city" autocomplete="address-level2" placeholder="Es. Roma"></label>
+      <div class="auth-location-helper">
+        <div>
+          <div class="eyebrow">POSIZIONE CENTRO</div>
+          <div class="sub">Puoi indicare indirizzo e città oppure usare il GPS per compilare la posizione in automatico.</div>
+        </div>
+        <button class="ghost-btn ghost-btn-strong" type="button" id="detect-gym-location">Trova posizione centro</button>
+      </div>
+      {% endif %}
+      <button class="primary-btn" type="submit">{% if auth_mode == 'register' %}Attiva centro{% else %}Accedi come partner{% endif %}</button>
+    </form>
+  </section>
+</div>
+
+{% if auth_mode == 'register' %}
+<script>
+(function () {
+  const form = document.getElementById('gym-auth-form');
+  const locateBtn = document.getElementById('detect-gym-location');
+  if (!form) return;
+
+  const addressField = form.querySelector('[name="address"]');
+  const cityField = form.querySelector('[name="city"]');
+  const latField = form.querySelector('[name="latitude"]');
+  const lngField = form.querySelector('[name="longitude"]');
+
+  async function reverseGeocode(lat, lng) {
+    const response = await fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=' + encodeURIComponent(lat) + '&lon=' + encodeURIComponent(lng));
+    if (!response.ok) throw new Error('Impossibile leggere l’indirizzo del centro');
+    return response.json();
+  }
+
+  async function geocodeAddress(query) {
+    const response = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&q=' + encodeURIComponent(query));
+    if (!response.ok) throw new Error('Impossibile verificare l’indirizzo del centro');
+    const payload = await response.json();
+    if (!Array.isArray(payload) || !payload.length) throw new Error('Indirizzo centro non trovato');
+    return payload[0];
+  }
+
+  if (locateBtn) {
+    locateBtn.addEventListener('click', function () {
+      if (!navigator.geolocation) return;
+      locateBtn.textContent = 'Ricerca in corso…';
+      navigator.geolocation.getCurrentPosition(async function (position) {
+        latField.value = position.coords.latitude.toFixed(6);
+        lngField.value = position.coords.longitude.toFixed(6);
+        try {
+          const payload = await reverseGeocode(latField.value, lngField.value);
+          if (payload.address) {
+            const road = [payload.address.road, payload.address.house_number].filter(Boolean).join(' ');
+            addressField.value = road || payload.display_name || addressField.value;
+            cityField.value = payload.address.city || payload.address.town || payload.address.village || cityField.value;
+          } else if (payload.display_name && !addressField.value) {
+            addressField.value = payload.display_name;
+          }
+        } catch (error) {
+          // fall back silently
+        }
+        locateBtn.textContent = 'Trova posizione centro';
+      }, function () {
+        locateBtn.textContent = 'Trova posizione centro';
+      });
+    });
+  }
+
+  form.addEventListener('submit', async function (event) {
+    const query = [addressField.value.trim(), cityField.value.trim()].filter(Boolean).join(', ');
+    if ((!latField.value || !lngField.value) && query) {
+      event.preventDefault();
+      try {
+        const payload = await geocodeAddress(query);
+        latField.value = payload.lat;
+        lngField.value = payload.lon;
+      } catch (error) {
+        // submit anyway if geocoding is not available
+      }
+      form.submit();
+    }
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}

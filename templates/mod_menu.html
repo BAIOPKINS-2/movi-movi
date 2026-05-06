@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block app_title %}MOD Menu{% endblock %}
+{% block app_subtitle %}scorciatoie e strumenti utili per sviluppo e test{% endblock %}
+{% block content %}
+<div class="screen mod-menu-screen-page">
+  <section class="wire-hero hero-surface">
+    <div class="wire-hero-badge">MOD MENU</div>
+    <h1 class="wire-hero-title">Console rapida per sviluppo</h1>
+    <p class="wire-copy">Qui trovi tutte le pagine principali, gli accessi rapidi e gli endpoint utili per testare l’app da smartphone senza cercare ogni route a mano.</p>
+    <div class="mod-menu-inline-stats">
+      <span class="soft-pill">mobile nav</span>
+      <span class="soft-pill">debug rapido</span>
+      <span class="soft-pill">flow completi</span>
+    </div>
+  </section>
+
+  <section class="stack-card mod-credentials-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">ACCESSO SVILUPPO</div>
+        <h2>Credenziali demo</h2>
+      </div>
+      <span class="status-chip status-chip-green">attive</span>
+    </div>
+    <div class="mod-credentials-grid">
+      <div class="mod-credential-pill"><small>User</small><strong>{{ mod_menu.credentials.username }}</strong></div>
+      <div class="mod-credential-pill"><small>Password</small><strong>{{ mod_menu.credentials.password }}</strong></div>
+    </div>
+    <p class="sub">Usa queste credenziali nella schermata login oppure apri direttamente i flow dal menu rapido.</p>
+  </section>
+
+  <section class="stack-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">PROFILI DEMO</div>
+        <h2>Cambia utente in un tocco</h2>
+      </div>
+    </div>
+    <div class="mod-link-grid">
+      {% for profile in mod_menu.profiles %}
+      <a class="mod-link-card {% if profile.selected %}is-selected{% endif %}" href="{{ profile.href }}">
+        <strong>{{ profile.label }}</strong>
+        <span>{{ profile.hint|goal_label if profile.hint in ['movement','fitness','relax','recovery'] else profile.hint }}</span>
+      </a>
+      {% endfor %}
+      <a class="mod-link-card" href="{{ mod_menu.business_href }}">
+        <strong>Partner palestra</strong>
+        <span>Dashboard business</span>
+      </a>
+    </div>
+  </section>
+
+  {% for section in mod_menu.sections %}
+  <section class="stack-card">
+    <div class="section-heading">
+      <div>
+        <div class="eyebrow">NAVIGAZIONE</div>
+        <h2>{{ section["title"] }}</h2>
+      </div>
+    </div>
+    <div class="mod-link-grid">
+      {% for item in section["items"] %}
+      <a class="mod-link-card" href="{{ item.href }}">
+        <strong>{{ item.label }}</strong>
+        <span>{{ item.hint }}</span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+</div>
+{% endblock %}

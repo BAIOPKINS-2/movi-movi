@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 320">
+  <defs><linearGradient id="g" x1="0" x2="1"><stop offset="0%" stop-color="#d5c8bf"/><stop offset="100%" stop-color="#f6efe9"/></linearGradient></defs>
+  <rect width="600" height="320" rx="28" fill="url(#g)"/>
+  <rect x="50" y="74" width="500" height="200" rx="24" fill="#efe6de"/>
+  <rect x="60" y="88" width="160" height="170" rx="18" fill="#d8ccc2"/>
+  <rect x="230" y="92" width="304" height="160" rx="18" fill="#f8f2ee"/>
+  <rect x="302" y="194" width="170" height="18" rx="9" fill="#99b68d"/>
+  <circle cx="392" cy="174" r="18" fill="#739564"/>
+  <path d="M392 152v-34m-10 18h20" stroke="#739564" stroke-width="6" stroke-linecap="round"/>
+  <path d="M282 212c0-38 28-68 64-68 30 0 54 20 62 50" stroke="#d4b9aa" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <rect x="30" y="24" width="140" height="38" rx="19" fill="rgba(255,255,255,.5)"/><text x="100" y="49" text-anchor="middle" font-size="18" font-family="Arial" font-weight="700" fill="#7a5b4a">Zen Recovery</text>
+</svg>

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block app_subtitle %}le mie prenotazioni{% endblock %}
+{% block content %}
+<div class="screen">
+  {% set active_tab = request.args.get('tab', 'upcoming') %}
+  <section class="segmented-card">
+    <div class="segment-tabs">
+      <a class="segment-tab {% if active_tab == 'upcoming' %}active{% endif %}" href="{{ url_for('bookings_view', user_id=active_user_id, tab='upcoming') }}">Prossime</a>
+      <a class="segment-tab {% if active_tab == 'past' %}active{% endif %}" href="{{ url_for('bookings_view', user_id=active_user_id, tab='past') }}">Passate</a>
+      <a class="segment-tab {% if active_tab == 'cancelled' %}active{% endif %}" href="{{ url_for('bookings_view', user_id=active_user_id, tab='cancelled') }}">Cancellate</a>
+    </div>
+    <div class="calendar-mini">
+      <div class="eyebrow">{{ data.calendar_month }}</div>
+      <div class="calendar-strip">
+        {% for item in data.calendar_days %}
+          <span>{{ item.label }}</span>
+        {% endfor %}
+      </div>
+      <div class="calendar-strip dates">
+        {% for item in data.calendar_days %}
+          <span class="{% if item.active %}active{% endif %}">{{ item.day }}</span>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  {% if active_tab == 'past' %}
+    {% set rows = data.past %}
+  {% elif active_tab == 'cancelled' %}
+    {% set rows = data.cancelled %}
+  {% else %}
+    {% set rows = data.upcoming %}
+  {% endif %}
+
+  {% if rows %}
+  <section class="stack-card">
+    {% for booking in rows %}
+    <a class="booking-list-item" href="{{ url_for('booking_detail_view', booking_id=booking.id, user_id=active_user_id) }}">
+      <div class="booking-status-dot {% if booking.status in ['confirmed', 'completed'] %}ok{% endif %}"></div>
+      <div class="booking-list-copy">
+        <div class="title">{{ booking.activity_name }}</div>
+        <div class="sub">{{ booking.gym_name }}</div>
+        <div class="booking-mini-meta">{{ booking.start_at|dt("%a %d %b") }} · {{ booking.start_at|dt("%H:%M") }} · {{ booking.duration }} min · {{ booking.payment_status }}</div>
+      </div>
+      <span class="status-chip {% if booking.status in ['confirmed', 'completed'] %}status-chip-green{% endif %}">{{ booking.status }}</span>
+    </a>
+    {% endfor %}
+  </section>
+  {% else %}
+  <section class="placeholder-panel">
+    <div class="title">Nessuna prenotazione in questa sezione</div>
+    <div class="sub">Apri Scopri per trovare il tuo prossimo slot.</div>
+    <a class="primary-btn" href="{{ url_for('discover', user_id=active_user_id) }}">Apri Scopri</a>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}
